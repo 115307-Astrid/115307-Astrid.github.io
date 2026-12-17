@@ -1,299 +1,838 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mystic Mind Reader - Category Edition</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Oracle — Mind Reading Guessing Game</title>
+<style>
+  :root {
+    --bg-dark: #0b0d17;
+    --card-bg: #15192b;
+    --card-border: #2a3152;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #f59e0b;
+    --accent-glow: rgba(245, 158, 11, 0.35);
+    --btn-yes: #10b981;
+    --btn-no: #ef4444;
+    --btn-maybe: #6366f1;
+    --btn-prob-yes: #34d399;
+    --btn-prob-no: #f87171;
+  }
 
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: radial-gradient(circle at top, #2b1055, #120428);
-            color: #ffffff;
-            padding: 20px;
-        }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
 
-        .game-card {
-            background: rgba(255, 255, 255, 0.07);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 20px;
-            padding: 35px;
-            max-width: 500px;
-            width: 100%;
-            text-align: center;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-        }
+  body {
+    background: radial-gradient(circle at top, #1b2240 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px;
+  }
 
-        .genie-avatar {
-            font-size: 4.5rem;
-            margin-bottom: 10px;
-            animation: float 3s ease-in-out infinite;
-            display: inline-block;
-        }
+  .container {
+    width: 100%;
+    max-width: 780px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
 
-        h1 {
-            font-size: 1.8rem;
-            margin-bottom: 8px;
-            background: linear-gradient(90deg, #f6d365, #fda085);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+  header h1 {
+    font-size: 2rem;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #fde68a, var(--accent), #fb7185);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
 
-        .subtitle {
-            font-size: 0.95rem;
-            color: #cbd5e1;
-            margin-bottom: 25px;
-        }
+  header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
 
-        .question-box {
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid rgba(255, 215, 0, 0.25);
-            border-radius: 14px;
-            padding: 25px 20px;
-            min-height: 120px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 25px;
-        }
+  .screen {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
 
-        .question-counter {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #f6d365;
-            margin-bottom: 10px;
-        }
+  .screen.active {
+    display: block;
+  }
 
-        #display-text {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.4;
-        }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-        .btn-group {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
+  /* Oracle Selection Grid */
+  .oracle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
 
-        button {
-            padding: 14px 20px;
-            font-size: 1.05rem;
-            font-weight: bold;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            transition: transform 0.15s, filter 0.2s;
-            color: #fff;
-        }
+  .oracle-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
 
-        button:hover {
-            filter: brightness(1.1);
-            transform: translateY(-2px);
-        }
+  .oracle-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px var(--accent-glow);
+  }
 
-        button:active {
-            transform: translateY(0);
-        }
+  .oracle-card.selected {
+    border-color: var(--accent);
+    background: rgba(245, 158, 11, 0.12);
+  }
 
-        .btn-yes { background: linear-gradient(90deg, #11998e, #38ef7d); color: #0b2218; }
-        .btn-no { background: linear-gradient(90deg, #eb3349, #f45c43); }
-        .btn-primary { background: linear-gradient(90deg, #f6d365, #fda085); color: #2b1055; }
-        .btn-category { background: linear-gradient(90deg, #4facfe, #00f2fe); color: #082032; }
-        .btn-secondary { background: rgba(255, 255, 255, 0.15); font-size: 0.9rem; padding: 10px; width: 100%; }
+  .avatar-circle {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    background: #1e293b;
+  }
 
-        .teach-form {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            text-align: left;
-        }
+  .avatar-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 
-        .teach-form label {
-            font-size: 0.9rem;
-            color: #e2e8f0;
-        }
+  .solar_nomad { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 0 15px rgba(245, 158, 11, 0.5); }
+  .azure_mystic { background: linear-gradient(135deg, #38bdf8, #1d4ed8); box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); }
+  .emerald_sage { background: linear-gradient(135deg, #34d399, #047857); box-shadow: 0 0 15px rgba(52, 211, 153, 0.5); }
+  .obsidian_seer { background: linear-gradient(135deg, #a855f7, #1e1b4b); box-shadow: 0 0 15px rgba(168, 85, 247, 0.5); }
+  .custom_photo { background: linear-gradient(135deg, #ec4899, #6366f1); }
 
-        .teach-form input {
-            width: 100%;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: rgba(0, 0, 0, 0.4);
-            color: #fff;
-            font-size: 1rem;
-            margin-top: 4px;
-        }
+  .oracle-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+  }
 
-        .hidden {
-            display: none !important;
-        }
+  .oracle-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
 
-        .footer-controls {
-            margin-top: 20px;
-        }
-    </style>
+  /* Inputs & Buttons */
+  .input-group {
+    margin: 20px 0;
+    text-align: center;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    max-width: 360px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--card-border);
+    background: #0f1322;
+    color: var(--text-main);
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #d97706);
+    color: #0b0d17;
+    box-shadow: 0 6px 18px var(--accent-glow);
+  }
+
+  .btn-secondary {
+    background: #273052;
+    color: var(--text-main);
+  }
+
+  /* Greeting Banner */
+  .greeting-box {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 22px;
+    text-align: center;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #fef3c7;
+  }
+
+  /* Category Cards */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+
+  .cat-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .cat-icon {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+  }
+
+  /* Gameplay Screen */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .active-oracle-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .active-oracle-badge .avatar-circle {
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .q-counter {
+    background: #1e2642;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--accent);
+  }
+
+  .speech-bubble {
+    background: #1c233d;
+    border: 1px solid #334173;
+    border-radius: 18px;
+    padding: 24px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 22px;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.45;
+  }
+
+  .answer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .ans-btn {
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.15s, filter 0.2s;
+  }
+
+  .ans-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+
+  .ans-yes { background: var(--btn-yes); }
+  .ans-no { background: var(--btn-no); }
+  .ans-prob-yes { background: #059669; }
+  .ans-prob-no { background: #dc2626; }
+  .ans-maybe { background: var(--btn-maybe); grid-column: span 2; }
+
+  /* Guess & Teach Screens */
+  .guess-card {
+    text-align: center;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    margin-bottom: 20px;
+  }
+
+  .guess-emoji {
+    font-size: 4rem;
+    margin-bottom: 10px;
+  }
+
+  .guess-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .guess-desc {
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .teach-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-width: 480px;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  .teach-form label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .teach-form input {
+    max-width: 100%;
+  }
+
+  .status-msg {
+    text-align: center;
+    color: #fca5a5;
+    font-size: 0.9rem;
+    margin-top: 8px;
+    min-height: 20px;
+  }
+
+  footer {
+    margin-top: 20px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
 </head>
 <body>
 
-<div class="game-card">
-    <div class="genie-avatar" id="avatar">🧞‍♂️</div>
-    <h1>Mystic Mind Reader</h1>
-    <p class="subtitle" id="subtitle">Think of something, and I will read your mind!</p>
+<div class="container">
+  <header>
+    <h1>🔮 THE ORACLE</h1>
+    <p>Choose your guide, lock a thought in your mind, and test the Oracle across up to 40 questions.</p>
+  </header>
 
-    <div class="question-box">
-        <div class="question-counter" id="q-counter">Ready</div>
-        <div id="display-text">Think of something in your mind, then click Start!</div>
+  <!-- SCREEN 1: ORACLE PERSONA SELECTION -->
+  <section id="screen-oracle" class="screen active">
+    <h2 style="text-align:center; font-size:1.25rem;">Step 1: Choose Your Oracle</h2>
+    <div class="oracle-grid">
+      <div class="oracle-card selected" data-oracle="solar_nomad" onclick="selectOracle('solar_nomad', this)">
+        <div class="avatar-circle solar_nomad">☀️</div>
+        <div class="oracle-name">Solar Nomad</div>
+        <div class="oracle-desc">Golden desert mystic</div>
+      </div>
+      <div class="oracle-card" data-oracle="azure_mystic" onclick="selectOracle('azure_mystic', this)">
+        <div class="avatar-circle azure_mystic">🌊</div>
+        <div class="oracle-name">Azure Mystic</div>
+        <div class="oracle-desc">Celestial tide reader</div>
+      </div>
+      <div class="oracle-card" data-oracle="emerald_sage" onclick="selectOracle('emerald_sage', this)">
+        <div class="avatar-circle emerald_sage">🌿</div>
+        <div class="oracle-name">Emerald Sage</div>
+        <div class="oracle-desc">Ancient forest seer</div>
+      </div>
+      <div class="oracle-card" data-oracle="obsidian_seer" onclick="selectOracle('obsidian_seer', this)">
+        <div class="avatar-circle obsidian_seer">🔮</div>
+        <div class="oracle-name">Obsidian Seer</div>
+        <div class="oracle-desc">Shadow realm prophet</div>
+      </div>
+      <div class="oracle-card" data-oracle="custom_photo" onclick="selectOracle('custom_photo', this)">
+        <div class="avatar-circle custom_photo" id="custom-preview-circle">📷</div>
+        <div class="oracle-name">Custom Photo</div>
+        <div class="oracle-desc">Upload your own avatar</div>
+      </div>
     </div>
 
-    <div class="btn-group" id="start-controls">
-        <button type="button" class="btn-primary" onclick="goToCategoryStep()">Start</button>
+    <div id="custom-upload-box" style="display:none; text-align:center; margin-top:16px;">
+      <label class="btn btn-secondary" style="cursor:pointer;">
+        📁 Upload Oracle Photo
+        <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+      </label>
     </div>
 
-    <div class="btn-group hidden" id="category-controls">
-        <button type="button" class="btn-category" onclick="chooseCategory('character')">🦸‍♂️ Character</button>
-        <button type="button" class="btn-category" onclick="chooseCategory('item')">📱 Item</button>
-        <button type="button" class="btn-category" onclick="chooseCategory('food')">🍔 Food</button>
+    <div style="text-align:center; margin-top:24px;">
+      <button class="btn btn-primary" onclick="goToNameScreen()">Continue →</button>
     </div>
+  </section>
 
-    <div class="btn-group hidden" id="question-controls">
-        <button type="button" class="btn-yes" onclick="submitAnswer(true)">Yes</button>
-        <button type="button" class="btn-no" onclick="submitAnswer(false)">No</button>
+  <!-- SCREEN 2: ASK PLAYER NAME -->
+  <section id="screen-name" class="screen">
+    <div style="text-align:center;">
+      <div id="name-screen-avatar" class="avatar-circle solar_nomad" style="margin:0 auto 14px;">☀️</div>
+      <h2 style="font-size:1.3rem;">What is your name, challenger?</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">The Oracle demands to know who dares enter.</p>
+      <div class="input-group">
+        <input type="text" id="player-name-input" placeholder="Enter your name..." onkeydown="if(event.key==='Enter') enterOracle()">
+        <div id="name-error" class="status-msg"></div>
+      </div>
+      <button type="button" class="btn btn-primary" onclick="enterOracle()">Enter the Oracle</button>
     </div>
+  </section>
 
-    <div class="btn-group hidden" id="guess-controls">
-        <button type="button" class="btn-yes" onclick="onGuessCorrect()">Yes, you guessed it!</button>
-        <button type="button" class="btn-no" onclick="onGuessWrong()">No, you're wrong</button>
+  <!-- SCREEN 3: GREETING & CATEGORY SELECTION -->
+  <section id="screen-category" class="screen">
+    <div id="greeting-banner" class="greeting-box"></div>
+    <h3 style="text-align:center; margin-bottom:16px; font-size:1.15rem;">Select Your Category</h3>
+    <div class="category-grid">
+      <div class="cat-card" onclick="startGame('character')">
+        <div class="cat-icon">🦸</div>
+        <div style="font-weight:700; font-size:1.1rem;">Character</div>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Real people, heroes, anime, movies & games</div>
+      </div>
+      <div class="cat-card" onclick="startGame('objects')">
+        <div class="cat-icon">🧭</div>
+        <div style="font-weight:700; font-size:1.1rem;">Objects</div>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Everyday items, tech, tools & furniture</div>
+      </div>
+      <div class="cat-card" onclick="startGame('food')">
+        <div class="cat-icon">🍜</div>
+        <div style="font-weight:700; font-size:1.1rem;">Food</div>
+        <div style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">Dishes, fruits, snacks, desserts & drinks</div>
+      </div>
     </div>
+  </section>
 
-    <div class="teach-form hidden" id="teach-controls">
+  <!-- SCREEN 4: QUESTION LOOP -->
+  <section id="screen-game" class="screen">
+    <div class="top-bar">
+      <div class="active-oracle-badge">
+        <div id="game-avatar" class="avatar-circle solar_nomad">☀️</div>
         <div>
-            <label>What were you thinking of?</label>
-            <input type="text" id="new-thing" placeholder="e.g., Batman, Umbrella, Ramen">
+          <div id="game-oracle-title" style="font-weight:700;">Solar Nomad</div>
+          <div id="game-cat-label" style="font-size:0.8rem; color:var(--text-muted); text-transform:uppercase;">Category: Character</div>
+        </div>
+      </div>
+      <div class="q-counter" id="question-counter">Question 1 / 40</div>
+    </div>
+
+    <div class="speech-bubble" id="question-text">Loading question...</div>
+
+    <div class="answer-grid">
+      <button class="ans-btn ans-yes" onclick="answerQuestion(1)">Yes</button>
+      <button class="ans-btn ans-no" onclick="answerQuestion(0)">No</button>
+      <button class="ans-btn ans-prob-yes" onclick="answerQuestion(0.75)">Probably Yes</button>
+      <button class="ans-btn ans-prob-no" onclick="answerQuestion(0.25)">Probably No</button>
+      <button class="ans-btn ans-maybe" onclick="answerQuestion(0.5)">Don't Know / Depends</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: ORACLE GUESS -->
+  <section id="screen-guess" class="screen">
+    <div class="guess-card">
+      <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:8px;">THE ORACLE HAS SPOKEN</div>
+      <div class="guess-emoji" id="guess-emoji">🔮</div>
+      <div class="guess-title" id="guess-name">Item Name</div>
+      <div class="guess-desc" id="guess-desc">Description</div>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="handleGuessResult(true)">Yes, You Read My Mind! 🎉</button>
+        <button class="btn btn-secondary" onclick="handleGuessResult(false)">No, Keep Guessing / Wrong ❌</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: VICTORY -->
+  <section id="screen-win" class="screen">
+    <div class="guess-card">
+      <div style="font-size:3.5rem; margin-bottom:10px;">👑</div>
+      <h2 style="color:var(--accent); margin-bottom:8px;">The Oracle Prevails!</h2>
+      <p id="win-message" style="color:var(--text-muted); margin-bottom:20px;"></p>
+      <button class="btn btn-primary" onclick="resetToCategory()">Play Again</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: TEACH THE ORACLE -->
+  <section id="screen-teach" class="screen">
+    <div class="guess-card">
+      <div style="font-size:3rem; margin-bottom:8px;">📜</div>
+      <h2 style="color:var(--accent); margin-bottom:6px;">You Defeated the Oracle!</h2>
+      <p style="color:var(--text-muted); margin-bottom:18px; font-size:0.95rem;">
+        Teach the Oracle what was on your mind so it remembers for future challengers (saved automatically in your browser).
+      </p>
+      <div class="teach-form">
+        <div>
+          <label>What were you thinking of?</label>
+          <input type="text" id="teach-name" placeholder="e.g., Godzilla, Air Fryer, Pad Thai">
         </div>
         <div>
-            <label id="distinguish-label">Write a Yes/No question that is YES for your answer, and NO for my guess:</label>
-            <input type="text" id="new-question" placeholder="e.g., Does it wear a black cape?">
+          <label>Short description or clue:</label>
+          <input type="text" id="teach-desc" placeholder="e.g., Giant atomic lizard monster from Japan">
         </div>
-        <button type="button" class="btn-primary" onclick="saveNewKnowledge()">Teach the Genie</button>
+        <div>
+          <label>A Yes/No question that distinguishes it (where the answer is YES for your item):</label>
+          <input type="text" id="teach-question" placeholder="e.g., Is it a giant monster that breathes atomic fire?">
+        </div>
+        <div id="teach-error" class="status-msg"></div>
+        <div style="text-align:center; margin-top:8px;">
+          <button class="btn btn-primary" onclick="saveNewItem()">Teach the Oracle & Play Again</button>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="btn-group hidden" id="end-controls">
-        <button type="button" class="btn-primary" onclick="goToCategoryStep()">Play Again</button>
-    </div>
-
-    <div class="footer-controls">
-        <button type="button" class="btn-secondary" onclick="clearSavedMemory()">Reset AI Memory</button>
-    </div>
+  <footer>
+    Standalone Edition • Custom learned items save automatically to local browser storage.
+  </footer>
 </div>
 
 <script>
-const starterTrees = {
-    character: {
-        question: "Is this character from a video game or anime?",
-        yes: {
-            question: "Can this character shoot electricity?",
-            yes: { guess: "Pikachu" },
-            no: {
-                question: "Does this character wear a red hat and jump on mushrooms?",
-                yes: { guess: "Mario" },
-                no: { guess: "Naruto" }
-            }
-        },
-        no: {
-            question: "Does this character have superpowers or use magic?",
-            yes: {
-                question: "Does this character wear a red and blue suit and shoot webs?",
-                yes: { guess: "Spider-Man" },
-                no: { guess: "Harry Potter" }
-            },
-            no: {
-                question: "Is this a yellow cartoon character who lives under the sea?",
-                yes: { guess: "SpongeBob SquarePants" },
-                no: { guess: "Sherlock Holmes" }
-            }
-        }
-    },
-    item: {
-        question: "Does this item use electricity or batteries?",
-        yes: {
-            question: "Can you easily fit it inside your pocket?",
-            yes: { guess: "A Smartphone" },
-            no: {
-                question: "Do you use it to play video games on a TV or monitor?",
-                yes: { guess: "A Game Console" },
-                no: { guess: "A Laptop Computer" }
-            }
-        },
-        no: {
-            question: "Do you wear it on your body?",
-            yes: {
-                question: "Do you wear it on your feet?",
-                yes: { guess: "Shoes" },
-                no: { guess: "Glasses" }
-            },
-            no: {
-                question: "Do you use it when it rains?",
-                yes: { guess: "An Umbrella" },
-                no: { guess: "A Book" }
-            }
-        }
-    },
-    food: {
-        question: "Is it usually eaten as a sweet dessert or snack?",
-        yes: {
-            question: "Is it served frozen or very cold?",
-            yes: { guess: "Ice Cream" },
-            no: {
-                question: "Is it made primarily from cocoa beans?",
-                yes: { guess: "Chocolate" },
-                no: { guess: "A Donut" }
-            }
-        },
-        no: {
-            question: "Is it originally from Asia?",
-            yes: {
-                question: "Does it consist of noodles in a hot broth?",
-                yes: { guess: "Ramen" },
-                no: { guess: "Sushi" }
-            },
-            no: {
-                question: "Is it flat, round, and topped with melted cheese?",
-                yes: { guess: "Pizza" },
-                no: { guess: "A Hamburger" }
-            }
-        }
-    }
+const DEFAULT_QUESTIONS = {"character": [{"id": "real", "text": "Is your character a real person (or based directly on a real historical figure)?"}, {"id": "alive", "text": "Is your character currently alive?"}, {"id": "male", "text": "Is your character male?"}, {"id": "human", "text": "Is your character biologically human (or appears completely human)?"}, {"id": "superpower", "text": "Does your character possess superpowers, magic, or supernatural abilities?"}, {"id": "animated", "text": "Did your character originate in animation, cartoons, or anime?"}, {"id": "videogame", "text": "Did your character originate in a video game?"}, {"id": "movie_tv", "text": "Is your character primarily famous from live-action movies or TV shows?"}, {"id": "comic_book", "text": "Did your character originate in comic books or manga?"}, {"id": "hero", "text": "Is your character generally considered a hero or a 'good guy'?"}, {"id": "villain", "text": "Is your character a villain or major antagonist?"}, {"id": "wears_mask", "text": "Does your character famously wear a mask, helmet, or face covering?"}, {"id": "uses_weapon", "text": "Does your character regularly fight using a signature weapon (sword, gun, hammer, wand, etc.)?"}, {"id": "royalty", "text": "Is your character royalty (a king, queen, prince, princess, emperor, or ruler)?"}, {"id": "musician", "text": "Is your character famous for singing or making music?"}, {"id": "athlete", "text": "Is your character famous for playing sports?"}, {"id": "scientist_inventor", "text": "Is your character famous for science, technology, or inventing things?"}, {"id": "japanese_origin", "text": "Was your character created in Japan or is Japanese?"}, {"id": "american_origin", "text": "Is your character from the United States or created by an American company?"}, {"id": "animal_creature", "text": "Is your character an animal, monster, robot, or non-human creature?"}, {"id": "wears_red", "text": "Is the color red a major part of your character's iconic outfit or appearance?"}, {"id": "wears_blue", "text": "Is the color blue a major part of your character's iconic outfit or appearance?"}, {"id": "rich", "text": "Is your character famously wealthy or a billionaire?"}, {"id": "flies", "text": "Can your character fly (either naturally or with a suit/broomstick)?"}, {"id": "historical", "text": "Was your character famous before the 20th century (before 1900)?"}, {"id": "sci_fi", "text": "Does your character belong to a science-fiction or space-themed universe?"}, {"id": "fantasy", "text": "Does your character belong to a fantasy or magical world?"}, {"id": "glasses", "text": "Does your character famously wear glasses?"}, {"id": "child_teen", "text": "Is your character best known as a child or teenager?"}, {"id": "leader", "text": "Is your character a political, military, or team leader?"}], "objects": [{"id": "electronic", "text": "Does this object use electricity, batteries, or electronic circuits?"}, {"id": "handheld", "text": "Can you easily hold and carry this object in one hand?"}, {"id": "indoor", "text": "Is this object primarily found or used indoors?"}, {"id": "kitchen", "text": "Is this object primarily used in the kitchen or for eating/cooking?"}, {"id": "screen", "text": "Does this object have a digital screen or display?"}, {"id": "furniture", "text": "Is this object a piece of furniture or home fixture?"}, {"id": "vehicle", "text": "Is this object a vehicle or mode of transportation?"}, {"id": "wearable", "text": "Do people wear this object on their body or clothes?"}, {"id": "metal", "text": "Is this object made primarily of metal?"}, {"id": "plastic", "text": "Is this object made primarily of plastic?"}, {"id": "wood_paper", "text": "Is this object made primarily of wood, paper, or fabric?"}, {"id": "sharp", "text": "Does this object have a sharp blade, point, or cutting edge?"}, {"id": "wheels", "text": "Does this object have wheels?"}, {"id": "sound", "text": "Is this object designed to make music or intentional sound?"}, {"id": "time", "text": "Is this object used to tell time or track dates?"}, {"id": "communication", "text": "Is this object used primarily for communication or accessing the internet?"}, {"id": "cleaning", "text": "Is this object used for cleaning or personal hygiene?"}, {"id": "office_school", "text": "Is this object commonly found on an office desk or in a school backpack?"}, {"id": "light", "text": "Does this object emit light as one of its main functions?"}, {"id": "expensive", "text": "Does this object typically cost more than $200 USD?"}, {"id": "liquid_holder", "text": "Is this object designed to hold water or other liquids?"}, {"id": "bathroom", "text": "Is this object commonly kept in a bathroom?"}, {"id": "bedroom", "text": "Is this object commonly kept in a bedroom?"}, {"id": "tool", "text": "Is this object a tool used for building, fixing, or gardening?"}, {"id": "sport_toy", "text": "Is this object used for sports, games, or recreation?"}], "food": [{"id": "sweet", "text": "Is this food primarily sweet rather than savory?"}, {"id": "fruit_veg", "text": "Is this food a raw fruit, vegetable, or plant-based whole food?"}, {"id": "meat", "text": "Does this food contain meat, poultry, or seafood?"}, {"id": "dairy", "text": "Does this food contain dairy (milk, cheese, butter, cream)?"}, {"id": "hot", "text": "Is this food usually served hot or warm?"}, {"id": "cold", "text": "Is this food usually served cold or frozen?"}, {"id": "baked", "text": "Is this food baked in an oven (like bread, pastries, or pizza)?"}, {"id": "fried", "text": "Is this food typically deep-fried or pan-fried in oil?"}, {"id": "handheld_food", "text": "Do people usually eat this food with their hands (without a fork/chopsticks)?"}, {"id": "breakfast", "text": "Is this food commonly eaten for breakfast?"}, {"id": "dessert", "text": "Is this food eaten as a dessert or sweet snack?"}, {"id": "drink", "text": "Is this item a beverage or liquid you drink?"}, {"id": "asian", "text": "Did this food originate in Asia?"}, {"id": "italian", "text": "Did this food originate in Italy?"}, {"id": "american_fast", "text": "Is this food a classic American dish or fast-food staple?"}, {"id": "spicy", "text": "Is this food typically spicy or heavily seasoned with chili?"}, {"id": "grain_pasta", "text": "Is rice, noodles, pasta, or wheat flour a main ingredient?"}, {"id": "round", "text": "Does this food typically have a round or circular shape?"}, {"id": "crunchy", "text": "Is this food known for being crunchy or crispy?"}, {"id": "soup_liquid", "text": "Is this food a soup, stew, or eaten with a spoon in broth?"}, {"id": "chocolate", "text": "Does this food contain chocolate or cocoa?"}, {"id": "healthy", "text": "Is this food generally considered a healthy, natural food?"}, {"id": "street_food", "text": "Is this food famous as a street food or festival snack?"}]};
+const DEFAULT_ITEMS = {"character": [{"name": "Albert Einstein", "emoji": "\ud83e\udde0", "desc": "Theoretical physicist who developed the theory of relativity", "attrs": {"real": 1, "alive": 0, "male": 1, "human": 1, "scientist_inventor": 1, "glasses": 0, "historical": 0}}, {"name": "Spider-Man", "emoji": "\ud83d\udd77\ufe0f", "desc": "Web-slinging superhero from Marvel Comics", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 1, "comic_book": 1, "movie_tv": 1, "hero": 1, "wears_mask": 1, "american_origin": 1, "wears_red": 1, "wears_blue": 1, "child_teen": 1}}, {"name": "Harry Potter", "emoji": "\u26a1", "desc": "The Boy Who Lived from Hogwarts", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 1, "movie_tv": 1, "hero": 1, "uses_weapon": 1, "fantasy": 1, "glasses": 1, "child_teen": 1, "flies": 1}}, {"name": "Pikachu", "emoji": "\u26a1", "desc": "Iconic Electric-type Pok\u00e9mon mascot", "attrs": {"real": 0, "alive": 1, "male": 0.5, "human": 0, "superpower": 1, "animated": 1, "videogame": 1, "hero": 1, "japanese_origin": 1, "animal_creature": 1}}, {"name": "Darth Vader", "emoji": "\ud83d\udda4", "desc": "Sith Lord of the Galactic Empire in Star Wars", "attrs": {"real": 0, "alive": 0, "male": 1, "human": 1, "superpower": 1, "movie_tv": 1, "villain": 1, "wears_mask": 1, "uses_weapon": 1, "american_origin": 1, "sci_fi": 1, "leader": 1}}, {"name": "Taylor Swift", "emoji": "\ud83c\udfa4", "desc": "Global pop and country singer-songwriter", "attrs": {"real": 1, "alive": 1, "male": 0, "human": 1, "musician": 1, "american_origin": 1, "rich": 1}}, {"name": "Lionel Messi", "emoji": "\u26bd", "desc": "Argentine World Cup-winning football legend", "attrs": {"real": 1, "alive": 1, "male": 1, "human": 1, "athlete": 1, "wears_blue": 1, "rich": 1, "leader": 1}}, {"name": "Batman", "emoji": "\ud83e\udd87", "desc": "Gotham City's Dark Knight vigilante", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 0, "comic_book": 1, "movie_tv": 1, "hero": 1, "wears_mask": 1, "uses_weapon": 1, "american_origin": 1, "rich": 1}}, {"name": "Naruto Uzumaki", "emoji": "\ud83c\udf65", "desc": "Ninja of the Hidden Leaf Village who dreams of becoming Hokage", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 1, "animated": 1, "comic_book": 1, "hero": 1, "japanese_origin": 1, "child_teen": 1, "leader": 1}}, {"name": "Mario", "emoji": "\ud83c\udf44", "desc": "Nintendo's iconic mustachioed plumber hero", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 1, "videogame": 1, "hero": 1, "japanese_origin": 1, "wears_red": 1, "wears_blue": 1}}, {"name": "Cleopatra", "emoji": "\ud83d\udc51", "desc": "Last active ruler of the Ptolemaic Kingdom of Egypt", "attrs": {"real": 1, "alive": 0, "male": 0, "human": 1, "royalty": 1, "historical": 1, "leader": 1}}, {"name": "Iron Man", "emoji": "\ud83e\udd16", "desc": "Tony Stark, genius billionaire in powered armor", "attrs": {"real": 0, "alive": 0, "male": 1, "human": 1, "superpower": 0, "comic_book": 1, "movie_tv": 1, "hero": 1, "wears_mask": 1, "uses_weapon": 1, "scientist_inventor": 1, "american_origin": 1, "wears_red": 1, "rich": 1, "flies": 1, "sci_fi": 1}}, {"name": "Elsa", "emoji": "\u2744\ufe0f", "desc": "Snow Queen of Arendelle from Disney's Frozen", "attrs": {"real": 0, "alive": 1, "male": 0, "human": 1, "superpower": 1, "animated": 1, "movie_tv": 1, "hero": 1, "royalty": 1, "american_origin": 1, "wears_blue": 1, "fantasy": 1, "leader": 1}}, {"name": "Son Goku", "emoji": "\ud83d\udc09", "desc": "Saiyan martial artist from Dragon Ball", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 0, "superpower": 1, "animated": 1, "comic_book": 1, "hero": 1, "japanese_origin": 1, "wears_red": 1, "flies": 1, "sci_fi": 1}}, {"name": "Sherlock Holmes", "emoji": "\ud83d\udd0d", "desc": "Brilliant London consulting detective", "attrs": {"real": 0, "alive": 0, "male": 1, "human": 1, "superpower": 0, "movie_tv": 1, "hero": 1, "historical": 1}}, {"name": "Wonder Woman", "emoji": "\ud83d\udee1\ufe0f", "desc": "Amazonian warrior princess Diana of Themyscira", "attrs": {"real": 0, "alive": 1, "male": 0, "human": 1, "superpower": 1, "comic_book": 1, "movie_tv": 1, "hero": 1, "uses_weapon": 1, "royalty": 1, "american_origin": 1, "wears_red": 1, "wears_blue": 1, "flies": 1, "fantasy": 1}}, {"name": "SpongeBob SquarePants", "emoji": "\ud83e\uddfd", "desc": "Cheerful sea sponge who lives in a pineapple under the sea", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 0, "animated": 1, "movie_tv": 1, "hero": 1, "american_origin": 1, "animal_creature": 1}}, {"name": "Joker", "emoji": "\ud83c\udccf", "desc": "Clown Prince of Crime and Batman's archenemy", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 0, "comic_book": 1, "movie_tv": 1, "villain": 1, "american_origin": 1}}, {"name": "Leonardo da Vinci", "emoji": "\ud83c\udfa8", "desc": "Italian Renaissance polymath, painter, and inventor", "attrs": {"real": 1, "alive": 0, "male": 1, "human": 1, "scientist_inventor": 1, "historical": 1}}, {"name": "Elon Musk", "emoji": "\ud83d\ude80", "desc": "Tech entrepreneur behind Tesla and SpaceX", "attrs": {"real": 1, "alive": 1, "male": 1, "human": 1, "scientist_inventor": 1, "american_origin": 1, "rich": 1, "leader": 1}}, {"name": "Barbie", "emoji": "\ud83d\udc96", "desc": "Iconic fashion doll and cultural icon", "attrs": {"real": 0, "alive": 1, "male": 0, "human": 1, "movie_tv": 1, "american_origin": 1, "rich": 1}}, {"name": "Master Chief", "emoji": "\ud83e\ude96", "desc": "Spartan super-soldier from the Halo video game series", "attrs": {"real": 0, "alive": 1, "male": 1, "human": 1, "superpower": 1, "videogame": 1, "hero": 1, "wears_mask": 1, "uses_weapon": 1, "american_origin": 1, "sci_fi": 1}}], "objects": [{"name": "Smartphone", "emoji": "\ud83d\udcf1", "desc": "Pocket-sized touchscreen computer and phone", "attrs": {"electronic": 1, "handheld": 1, "indoor": 0.5, "screen": 1, "metal": 0.5, "plastic": 0.5, "time": 1, "communication": 1, "light": 1, "expensive": 1}}, {"name": "Laptop", "emoji": "\ud83d\udcbb", "desc": "Portable personal computer with a folding screen and keyboard", "attrs": {"electronic": 1, "handheld": 0, "indoor": 1, "screen": 1, "metal": 1, "plastic": 0.5, "communication": 1, "office_school": 1, "light": 1, "expensive": 1}}, {"name": "Refrigerator", "emoji": "\ud83e\uddca", "desc": "Large kitchen appliance that keeps food cold", "attrs": {"electronic": 1, "handheld": 0, "indoor": 1, "kitchen": 1, "furniture": 1, "metal": 1, "light": 1, "expensive": 1}}, {"name": "Bicycle", "emoji": "\ud83d\udeb2", "desc": "Two-wheeled pedal-powered vehicle", "attrs": {"electronic": 0, "handheld": 0, "indoor": 0, "vehicle": 1, "metal": 1, "wheels": 1, "expensive": 1, "sport_toy": 1}}, {"name": "Toothbrush", "emoji": "\ud83e\udea5", "desc": "Small brush used with toothpaste to clean teeth", "attrs": {"electronic": 0.5, "handheld": 1, "indoor": 1, "plastic": 1, "cleaning": 1, "bathroom": 1}}, {"name": "Chef's Knife", "emoji": "\ud83d\udd2a", "desc": "Sharp blade used for slicing and chopping food", "attrs": {"electronic": 0, "handheld": 1, "indoor": 1, "kitchen": 1, "metal": 1, "sharp": 1}}, {"name": "Wristwatch", "emoji": "\u231a", "desc": "Timepiece worn around the wrist", "attrs": {"electronic": 0.5, "handheld": 1, "wearable": 1, "metal": 0.5, "time": 1}}, {"name": "Guitar", "emoji": "\ud83c\udfb8", "desc": "Six-stringed musical instrument", "attrs": {"electronic": 0.5, "handheld": 0, "indoor": 1, "wood_paper": 1, "sound": 1, "expensive": 1}}, {"name": "Coffee Mug", "emoji": "\u2615", "desc": "Handled cup for drinking hot beverages", "attrs": {"electronic": 0, "handheld": 1, "indoor": 1, "kitchen": 1, "office_school": 0.5, "liquid_holder": 1}}, {"name": "Umbrella", "emoji": "\u2602\ufe0f", "desc": "Collapsible canopy used to protect against rain", "attrs": {"electronic": 0, "handheld": 1, "indoor": 0, "metal": 0.5, "wood_paper": 0.5}}, {"name": "Car", "emoji": "\ud83d\ude97", "desc": "Four-wheeled motor vehicle for road transport", "attrs": {"electronic": 1, "handheld": 0, "indoor": 0, "vehicle": 1, "metal": 1, "wheels": 1, "light": 1, "expensive": 1}}, {"name": "Bed", "emoji": "\ud83d\udecf\ufe0f", "desc": "Piece of furniture used for sleeping", "attrs": {"electronic": 0, "handheld": 0, "indoor": 1, "furniture": 1, "wood_paper": 1, "expensive": 1, "bedroom": 1}}, {"name": "Scissors", "emoji": "\u2702\ufe0f", "desc": "Hand-operated cutting tool with two pivoted blades", "attrs": {"electronic": 0, "handheld": 1, "indoor": 1, "metal": 1, "plastic": 0.5, "sharp": 1, "office_school": 1}}, {"name": "Basketball", "emoji": "\ud83c\udfc0", "desc": "Inflated orange ball used in basketball", "attrs": {"electronic": 0, "handheld": 1, "indoor": 0.5, "sport_toy": 1}}, {"name": "Headphones", "emoji": "\ud83c\udfa7", "desc": "Pair of small speakers worn over or in the ears", "attrs": {"electronic": 1, "handheld": 1, "indoor": 1, "wearable": 1, "plastic": 1, "sound": 1, "communication": 0.5}}, {"name": "Book", "emoji": "\ud83d\udcd6", "desc": "Bound pages of printed text or stories", "attrs": {"electronic": 0, "handheld": 1, "indoor": 1, "wood_paper": 1, "office_school": 1, "bedroom": 0.5}}, {"name": "Hammer", "emoji": "\ud83d\udd28", "desc": "Hand tool with a heavy head for driving nails", "attrs": {"electronic": 0, "handheld": 1, "metal": 1, "wood_paper": 0.5, "tool": 1}}, {"name": "Flashlight", "emoji": "\ud83d\udd26", "desc": "Portable battery-powered electric lamp", "attrs": {"electronic": 1, "handheld": 1, "metal": 0.5, "plastic": 0.5, "light": 1, "tool": 0.5}}], "food": [{"name": "Pizza", "emoji": "\ud83c\udf55", "desc": "Italian baked flatbread topped with tomato sauce and cheese", "attrs": {"sweet": 0, "meat": 0.5, "dairy": 1, "hot": 1, "baked": 1, "handheld_food": 1, "italian": 1, "grain_pasta": 1, "round": 1}}, {"name": "Sushi", "emoji": "\ud83c\udf63", "desc": "Japanese vinegared rice rolled or topped with fish and seaweed", "attrs": {"sweet": 0, "meat": 1, "dairy": 0, "hot": 0, "cold": 1, "asian": 1, "grain_pasta": 1, "healthy": 1}}, {"name": "Ice Cream", "emoji": "\ud83c\udf68", "desc": "Sweet frozen dessert made from milk and cream", "attrs": {"sweet": 1, "dairy": 1, "cold": 1, "dessert": 1, "chocolate": 0.5}}, {"name": "Hamburger", "emoji": "\ud83c\udf54", "desc": "Grilled beef patty inside a sliced bun with toppings", "attrs": {"sweet": 0, "meat": 1, "dairy": 0.5, "hot": 1, "handheld_food": 1, "american_fast": 1, "grain_pasta": 1, "round": 1}}, {"name": "Ramen", "emoji": "\ud83c\udf5c", "desc": "Japanese noodle soup served in rich savory broth", "attrs": {"sweet": 0, "meat": 1, "hot": 1, "asian": 1, "grain_pasta": 1, "soup_liquid": 1}}, {"name": "Banana", "emoji": "\ud83c\udf4c", "desc": "Curved yellow tropical fruit", "attrs": {"sweet": 1, "fruit_veg": 1, "handheld_food": 1, "breakfast": 1, "healthy": 1}}, {"name": "French Fries", "emoji": "\ud83c\udf5f", "desc": "Deep-fried strips of potato", "attrs": {"sweet": 0, "fruit_veg": 0.5, "hot": 1, "fried": 1, "handheld_food": 1, "american_fast": 1, "crunchy": 1, "street_food": 1}}, {"name": "Chocolate Cake", "emoji": "\ud83c\udf70", "desc": "Rich baked sweet dessert flavored with cocoa", "attrs": {"sweet": 1, "dairy": 1, "baked": 1, "dessert": 1, "grain_pasta": 1, "round": 0.5, "chocolate": 1}}, {"name": "Tacos", "emoji": "\ud83c\udf2e", "desc": "Folded tortilla filled with seasoned meat, salsa, and toppings", "attrs": {"sweet": 0, "meat": 1, "dairy": 0.5, "hot": 1, "handheld_food": 1, "spicy": 0.5, "grain_pasta": 1, "crunchy": 0.5, "street_food": 1}}, {"name": "Coffee", "emoji": "\u2615", "desc": "Brewed caffeinated beverage made from roasted coffee beans", "attrs": {"sweet": 0, "hot": 1, "cold": 0.5, "breakfast": 1, "drink": 1}}, {"name": "Bubble Tea (Boba)", "emoji": "\ud83e\uddcb", "desc": "Taiwanese tea-based drink with chewy tapioca pearls", "attrs": {"sweet": 1, "dairy": 0.5, "cold": 1, "dessert": 0.5, "drink": 1, "asian": 1, "street_food": 1}}, {"name": "Croissant", "emoji": "\ud83e\udd50", "desc": "Flaky, buttery French crescent-shaped pastry", "attrs": {"sweet": 0.5, "dairy": 1, "hot": 0.5, "baked": 1, "handheld_food": 1, "breakfast": 1, "grain_pasta": 1, "crunchy": 0.5}}, {"name": "Fried Chicken", "emoji": "\ud83c\udf57", "desc": "Crispy seasoned chicken pieces deep-fried until golden", "attrs": {"sweet": 0, "meat": 1, "hot": 1, "fried": 1, "handheld_food": 1, "american_fast": 1, "crunchy": 1}}, {"name": "Apple", "emoji": "\ud83c\udf4e", "desc": "Crisp, round orchard fruit", "attrs": {"sweet": 1, "fruit_veg": 1, "handheld_food": 1, "round": 1, "crunchy": 1, "healthy": 1}}, {"name": "Spaghetti", "emoji": "\ud83c\udf5d", "desc": "Long, thin Italian pasta served with sauce", "attrs": {"sweet": 0, "meat": 0.5, "dairy": 0.5, "hot": 1, "italian": 1, "grain_pasta": 1}}, {"name": "Pancakes", "emoji": "\ud83e\udd5e", "desc": "Flat round cakes cooked on a griddle, often topped with syrup", "attrs": {"sweet": 1, "dairy": 1, "hot": 1, "fried": 0.5, "breakfast": 1, "grain_pasta": 1, "round": 1}}, {"name": "Kimchi", "emoji": "\ud83e\udd6c", "desc": "Spicy fermented Korean cabbage dish", "attrs": {"sweet": 0, "fruit_veg": 1, "cold": 1, "asian": 1, "spicy": 1, "crunchy": 1, "healthy": 1}}]};
+
+const ORACLE_STYLES = {
+  solar_nomad: { name: "Solar Nomad", icon: "☀️", className: "solar_nomad" },
+  azure_mystic: { name: "Azure Mystic", icon: "🌊", className: "azure_mystic" },
+  emerald_sage: { name: "Emerald Sage", icon: "🌿", className: "emerald_sage" },
+  obsidian_seer: { name: "Obsidian Seer", icon: "🔮", className: "obsidian_seer" },
+  custom_photo: { name: "Custom Oracle", icon: "📷", className: "custom_photo" }
 };
 
-let brain = JSON.parse(localStorage.getItem('mindReaderBrainV2')) || JSON.parse(JSON.stringify(starterTrees));
-let activeNode = null;
-let stepNumber = 0;
+let selectedOracle = "solar_nomad";
+let customPhotoDataUrl = null;
+let playerName = "";
+let currentCategory = "character";
+let questionCount = 0;
+const MAX_QUESTIONS = 40;
 
-function switchScreen(activeId) {
-    const allScreens = ['start-controls', 'category-controls', 'question-controls', 'guess-controls', 'teach-controls', 'end-controls'];
-    for (let i = 0; i < allScreens.length; i++) {
-        document.getElementById(allScreens[i]).classList.add('hidden');
+let activeQuestions = [];
+let askedQuestionIds = new Set();
+let candidateScores = [];
+let userAnswers = {};
+let currentQuestionObj = null;
+let rejectedNames = new Set();
+let lastGuessedItem = null;
+
+// Load persisted custom database if available
+function getDatabase() {
+  let db = JSON.parse(JSON.stringify({ questions: DEFAULT_QUESTIONS, items: DEFAULT_ITEMS }));
+  try {
+    const saved = localStorage.getItem("oracle_custom_knowledge_v1");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      ["character", "objects", "food"].forEach(cat => {
+        if (parsed.questions && parsed.questions[cat]) {
+          db.questions[cat] = db.questions[cat].concat(parsed.questions[cat]);
+        }
+        if (parsed.items && parsed.items[cat]) {
+          db.items[cat] = db.items[cat].concat(parsed.items[cat]);
+        }
+      });
     }
-    document.getElementById(activeId).classList.remove('hidden');
+  } catch (e) {}
+  return db;
 }
 
-function goToCategoryStep() {
-    document.getElementById('avatar').innerText = '🧞‍♂️';
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function selectOracle(key, cardEl) {
+  selectedOracle = key;
+  document.querySelectorAll(".oracle-card").forEach(c => c.classList.remove("selected"));
+  cardEl.classList.add("selected");
+  document.getElementById("custom-upload-box").style.display = (key === "custom_photo") ? "block" : "none";
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    customPhotoDataUrl = e.target.result;
+    const preview = document.getElementById("custom-preview-circle");
+    preview.innerHTML = `<img src="${customPhotoDataUrl}" alt="Custom Oracle">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyAvatarToElement(el) {
+  const style = ORACLE_STYLES[selectedOracle];
+  el.className = "avatar-circle " + style.className;
+  if (selectedOracle === "custom_photo" && customPhotoDataUrl) {
+    el.innerHTML = `<img src="${customPhotoDataUrl}" alt="Oracle">`;
+  } else {
+    el.textContent = style.icon;
+  }
+}
+
+function goToNameScreen() {
+  applyAvatarToElement(document.getElementById("name-screen-avatar"));
+  document.getElementById("name-error").textContent = "";
+  showScreen("screen-name");
+  setTimeout(() => document.getElementById("player-name-input").focus(), 50);
+}
+
+function enterOracle() {
+  const raw = document.getElementById("player-name-input").value.trim();
+  if (!raw) {
+    document.getElementById("name-error").textContent = "Please enter your name before entering the Oracle.";
+    return;
+  }
+  playerName = raw;
+  document.getElementById("greeting-banner").textContent =
+    `Hello ${playerName}, welcome to the oracle, think of something and choose the category. Do not change what's on your mind!! 😈 You should be scared of me 🔥`;
+  showScreen("screen-category");
+}
+
+function startGame(category) {
+  currentCategory = category;
+  questionCount = 0;
+  askedQuestionIds.clear();
+  rejectedNames.clear();
+  userAnswers = {};
+  lastGuessedItem = null;
+
+  const db = getDatabase();
+  activeQuestions = db.questions[category];
+  candidateScores = db.items[category].map(item => ({
+    item: item,
+    score: 0
+  }));
+
+  applyAvatarToElement(document.getElementById("game-avatar"));
+  document.getElementById("game-oracle-title").textContent = ORACLE_STYLES[selectedOracle].name;
+  document.getElementById("game-cat-label").textContent = `Category: ${category}`;
+
+  showScreen("screen-game");
+  askNextQuestion();
+}
+
+function pickBestQuestion() {
+  const remainingQuestions = activeQuestions.filter(q => !askedQuestionIds.has(q.id));
+  if (remainingQuestions.length === 0) return null;
+
+  // Sort active candidates by current score
+  const activeCandidates = candidateScores
+    .filter(c => !rejectedNames.has(c.item.name))
+    .sort((a, b) => b.score - a.score);
+
+  const topPool = activeCandidates.slice(0, Math.max(4, Math.ceil(activeCandidates.length * 0.5)));
+
+  let bestQ = null;
+  let bestSplitScore = -1;
+
+  for (const q of remainingQuestions) {
+    let yesWeight = 0;
+    let noWeight = 0;
+    for (const c of topPool) {
+      const val = (c.item.attrs && q.id in c.item.attrs) ? c.item.attrs[q.id] : 0.5;
+      if (val > 0.6) yesWeight++;
+      else if (val < 0.4) noWeight++;
+    }
+    // Ideal question splits top candidates roughly in half
+    const balance = Math.min(yesWeight, noWeight) + (yesWeight + noWeight) * 0.15;
+    if (balance > bestSplitScore) {
+      bestSplitScore = balance;
+      bestQ = q;
+    }
+  }
+
+  return bestQ || remainingQuestions[0];
+}
+
+function askNextQuestion() {
+  const availableCandidates = candidateScores
+    .filter(c => !rejectedNames.has(c.item.name))
+    .sort((a, b) => b.score - a.score);
+
+  // Check if we should make a guess
+  const nextQ = pickBestQuestion();
+  const top = availableCandidates[0];
+  const second = availableCandidates[1];
+
+  const confidentEnough = questionCount >= 7 && top && (!second || (top.score - second.score) >= 3.2);
+
+  if (questionCount >= MAX_QUESTIONS || !nextQ || confidentEnough) {
+    presentGuess(top ? top.item : null);
+    return;
+  }
+
+  questionCount++;
+  currentQuestionObj = nextQ;
+  askedQuestionIds.add(nextQ.id);
+
+  document.getElementById("question-counter").textContent = `Question ${questionCount} / ${MAX_QUESTIONS}`;
+  document.getElementById("question-text").textContent = nextQ.text;
+}
+
+function answerQuestion(userVal) {
+  if (!currentQuestionObj) return;
+  const qId = currentQuestionObj.id;
+  userAnswers[qId] = userVal;
+
+  for (const c of candidateScores) {
+    const itemVal = (c.item.attrs && qId in c.item.attrs) ? c.item.attrs[qId] : 0.5;
+    const diff = Math.abs(userVal - itemVal);
+    // Reward close matches, penalize contradictions
+    c.score += (0.5 - diff) * 2.2;
+  }
+
+  askNextQuestion();
+}
+
+function presentGuess(item) {
+  if (!item) {
+    // No candidates left -> go straight to Teach screen
+    openTeachScreen();
+    return;
+  }
+  lastGuessedItem = item;
+  document.getElementById("guess-emoji").textContent = item.emoji || "✨";
+  document.getElementById("guess-name").textContent = item.name;
+  document.getElementById("guess-desc").textContent = item.desc || "";
+  showScreen("screen-guess");
+}
+
+function handleGuessResult(isCorrect) {
+  if (isCorrect) {
+    document.getElementById("win-message").textContent =
+      `I guessed "${lastGuessedItem.name}" in ${questionCount} questions, ${playerName}! Your mind has no secrets from me.`;
+    showScreen("screen-win");
+    return;
+  }
+
+  // Wrong guess: mark rejected and continue if questions remain
+  if (lastGuessedItem) {
+    rejectedNames.add(lastGuessedItem.name);
+  }
+
+  const remainingCandidates = candidateScores.filter(c => !rejectedNames.has(c.item.name));
+  const remainingQuestions = activeQuestions.filter(q => !askedQuestionIds.has(q.id));
+
+  if (questionCount < MAX_QUESTIONS && remainingQuestions.length > 0 && remainingCandidates.length > 0) {
+    showScreen("screen-game");
+    askNextQuestion();
+  } else {
+    openTeachScreen();
+  }
+}
+
+function openTeachScreen() {
+  document.getElementById("teach-name").value = "";
+  document.getElementById("teach-desc").value = "";
+  document.getElementById("teach-question").value = "";
+  document.getElementById("teach-error").textContent = "";
+  showScreen("screen-teach");
+}
+
+function saveNewItem() {
+  const name = document.getElementById("teach-name").value.trim();
+  const desc = document.getElementById("teach-desc").value.trim() || "Custom entry taught by " + playerName;
+  const qText = document.getElementById("teach-question").value.trim();
+
+  if (!name) {
+    document.getElementById("teach-error").textContent = "Please enter the name of what you were thinking of.";
+    return;
+  }
+
+  try {
+    let saved = {
+      questions: { character: [], objects: [], food: [] },
+      items: { character: [], objects: [], food: [] }
+    };
+    const existing = localStorage.getItem("oracle_custom_knowledge_v1");
+    if (existing) saved = JSON.parse(existing);
+
+    const newAttrs = { ...userAnswers };
+    if (qText) {
+      const qId = "custom_q_" + Date.now();
+      saved.questions[currentCategory].push({ id: qId, text: qText });
+      newAttrs[qId] = 1;
+    }
+
+    const catEmoji = currentCategory === "character" ? "🌟" : (currentCategory === "objects" ? "📦" : "🍽️");
+    saved.items[currentCategory].push({
+      name: name,
+      emoji: catEmoji,
+      desc: desc,
+      attrs: newAttrs
+    });
+
+    localStorage.setItem("oracle_custom_knowledge_v1", JSON.stringify(saved));
+  } catch (e) {}
+
+  resetToCategory();
+}
+
+function resetToCategory() {
+  showScreen("screen-category");
+}
+</script>
+</body>
+</html>
