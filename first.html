@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>經典俄羅斯方塊 - 動態背景版</title>
+    <title>Mystic Mind Reader - Akinator Style Game</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,340 +13,290 @@
         }
 
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
             min-height: 100vh;
-            background: linear-gradient(135deg, #1a2a6c, #2a4858);
-            transition: background 1.2s ease-in-out;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at top, #2b1055, #120428);
             color: #ffffff;
-            overflow: hidden;
+            padding: 20px;
         }
 
-        .game-container {
-            display: flex;
-            gap: 25px;
-            background: rgba(0, 0, 0, 0.55);
-            padding: 25px;
-            border-radius: 16px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(8px);
+        .game-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.15);
-        }
-
-        .board-wrapper {
-            position: relative;
-        }
-
-        canvas#tetris {
-            background-color: rgba(15, 15, 25, 0.85);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 8px;
-            display: block;
-        }
-
-        .side-panel {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            width: 170px;
-        }
-
-        .info-box {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 15px;
-            border-radius: 10px;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 500px;
+            width: 100%;
             text-align: center;
-            margin-bottom: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
         }
 
-        .info-box h3 {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #cbd5e1;
+        .genie-avatar {
+            font-size: 4.5rem;
+            margin-bottom: 10px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-size: 1.8rem;
             margin-bottom: 8px;
+            background: linear-gradient(90deg, #f6d365, #fda085);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .info-box p {
-            font-size: 1.6rem;
-            font-weight: bold;
-            color: #ffffff;
-        }
-
-        canvas#next {
-            background-color: rgba(15, 15, 25, 0.6);
-            border-radius: 6px;
-            margin: 0 auto;
-            display: block;
-        }
-
-        .controls-info {
-            font-size: 0.8rem;
-            line-height: 1.6;
+        .subtitle {
+            font-size: 0.95rem;
             color: #cbd5e1;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 12px;
-            border-radius: 10px;
-            margin-bottom: 15px;
+            margin-bottom: 25px;
         }
 
-        .controls-info strong {
-            color: #fff;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            font-size: 1rem;
-            font-weight: bold;
-            color: #fff;
-            background: linear-gradient(90deg, #ff512f, #dd2476);
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.1s, opacity 0.2s;
-        }
-
-        button:hover {
-            opacity: 0.9;
-        }
-
-        button:active {
-            transform: scale(0.97);
-        }
-
-        #game-over-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            border-radius: 8px;
-            display: none;
+        .question-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 14px;
+            padding: 25px 20px;
+            min-height: 120px;
+            display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            text-align: center;
+            margin-bottom: 25px;
         }
 
-        #game-over-overlay h2 {
-            font-size: 2rem;
-            color: #ff4b5c;
+        .question-counter {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #f6d365;
             margin-bottom: 10px;
         }
 
-        #game-over-overlay p {
-            font-size: 1.1rem;
-            margin-bottom: 20px;
+        #display-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            padding: 14px 20px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.2s;
+            color: #fff;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .btn-yes { background: linear-gradient(90deg, #11998e, #38ef7d); color: #0b2218; }
+        .btn-no { background: linear-gradient(90deg, #eb3349, #f45c43); }
+        .btn-primary { background: linear-gradient(90deg, #f6d365, #fda085); color: #2b1055; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.15); font-size: 0.9rem; padding: 10px; }
+
+        /* Learning Form Styles */
+        .teach-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            text-align: left;
+        }
+
+        .teach-form label {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .teach-form input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            color: #fff;
+            font-size: 1rem;
+            margin-top: 4px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer-controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
         }
     </style>
 </head>
 <body>
 
-<div class="game-container">
-    <div class="board-wrapper">
-        <canvas id="tetris" width="300" height="600"></canvas>
-        <div id="game-over-overlay">
-            <h2>遊戲結束</h2>
-            <p>最終分數：<span id="final-score">0</span></p>
-            <button onclick="resetGame()" style="width: 140px;">再玩一次</button>
-        </div>
+<div class="game-card">
+    <div class="genie-avatar" id="avatar">🧞‍♂️</div>
+    <h1>Mystic Mind Reader</h1>
+    <p class="subtitle" id="subtitle">Think of a famous character, animal, or object!</p>
+
+    <div class="question-box">
+        <div class="question-counter" id="q-counter">Ready?</div>
+        <div id="display-text">Think of something in your mind, and I will try to guess what it is!</div>
     </div>
 
-    <div class="side-panel">
-        <div>
-            <div class="info-box">
-                <h3>下一個</h3>
-                <canvas id="next" width="100" height="100"></canvas>
-            </div>
-            <div class="info-box">
-                <h3>分數</h3>
-                <p id="score">0</p>
-            </div>
-            <div class="info-box">
-                <h3>已消除行數</h3>
-                <p id="lines">0</p>
-            </div>
-            <div class="info-box">
-                <h3>背景主題</h3>
-                <p id="theme-name" style="font-size: 1.1rem;">1. 深海藍</p>
-            </div>
-        </div>
+    <!-- Start Screen Controls -->
+    <div class="btn-group" id="start-controls">
+        <button class="btn-primary" onclick="startGame()">I'm Ready! Start Guessing</button>
+    </div>
 
+    <!-- Question Controls -->
+    <div class="btn-group hidden" id="question-controls">
+        <button class="btn-yes" onclick="answer(true)">Yes</button>
+        <button class="btn-no" onclick="answer(false)">No</button>
+    </div>
+
+    <!-- Guess Confirmation Controls -->
+    <div class="btn-group hidden" id="guess-controls">
+        <button class="btn-yes" onclick="handleWin()">Yes, you guessed it!</button>
+        <button class="btn-no" onclick="handleLoss()">No, you're wrong</button>
+    </div>
+
+    <!-- Teach the AI Form -->
+    <div class="teach-form hidden" id="teach-controls">
         <div>
-            <div class="controls-info">
-                <strong>操作說明：</strong><br>
-                ← → ：左右移動<br>
-                ↑ ：旋轉方塊<br>
-                ↓ ：加速下降<br>
-                空白鍵：直接落底<br>
-                <span style="color: #ffd166;">* 每消除 5 行自動切換背景</span>
-            </div>
-            <button id="start-btn" onclick="resetGame()">重新開始</button>
+            <label>What were you thinking of?</label>
+            <input type="text" id="new-thing" placeholder="e.g., Pikachu, Eiffel Tower, Penguin">
         </div>
+        <div>
+            <label id="distinguish-label">Write a Yes/No question that is TRUE for your answer, and FALSE for my guess:</label>
+            <input type="text" id="new-question" placeholder="e.g., Is it a yellow electric mouse?">
+        </div>
+        <button class="btn-primary" onclick="learnNewThing()">Teach the Genie</button>
+    </div>
+
+    <!-- End / Play Again Controls -->
+    <div class="btn-group hidden" id="end-controls">
+        <button class="btn-primary" onclick="startGame()">Play Again</button>
+    </div>
+
+    <div class="footer-controls">
+        <button class="btn-secondary" onclick="resetMemory()">Reset AI Memory</button>
     </div>
 </div>
 
 <script>
-    const canvas = document.getElementById('tetris');
-    const context = canvas.getContext('2d');
-    const nextCanvas = document.getElementById('next');
-    const nextContext = nextCanvas.getContext('2d');
-
-    context.scale(30, 30);
-    nextContext.scale(25, 25);
-
-    const backgroundThemes = [
-        { name: '1. 深海藍', gradient: 'linear-gradient(135deg, #1a2a6c, #2a4858)' },
-        { name: '2. 賽博紫', gradient: 'linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b)' },
-        { name: '3. 翡翠森林', gradient: 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)' },
-        { name: '4. 烈焰日落', gradient: 'linear-gradient(135deg, #870000, #190a05)' },
-        { name: '5. 極光綠', gradient: 'linear-gradient(135deg, #11998e, #38ef7d)' }
-    ];
-
-    const colors = [
-        null,
-        '#FF0D72',
-        '#0DC2FF',
-        '#0DFF72',
-        '#F538FF',
-        '#FF8E0D',
-        '#FFE138',
-        '#3877FF'
-    ];
-
-    function createMatrix(w, h) {
-        const matrix = [];
-        while (h--) {
-            matrix.push(new Array(w).fill(0));
-        }
-        return matrix;
-    }
-
-    function createPiece(type) {
-        const shapes = {
-            'T': [,
- ,
-                [0, 0, 0]
-            ],
-            'I': [,
- ,
- ,
-                [0, 2, 0, 0]
-            ],
-            'S': [,
- ,
-                [0, 0, 0]
-            ],
-            'Z': [,
- ,
-                [0, 0, 0]
-            ],
-            'L': [,
- ,
-                [0, 5, 5]
-            ],
-            'O': [,
-                [6, 6]
-            ],
-            'J': [,
- ,
-                [7, 7, 0]
-            ]
-        };
-        return shapes[type];
-    }
-
-    function drawBlock(ctx, x, y, colorIndex) {
-        ctx.fillStyle = colors[colorIndex];
-        ctx.fillRect(x, y, 1, 1);
-
-        ctx.lineWidth = 0.08;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.strokeRect(x + 0.04, y + 0.04, 0.92, 0.92);
-    }
-
-    function drawMatrix(ctx, matrix, offset) {
-        matrix.forEach((row, y) => {
-            row.forEach((value, x) => {
-                if (value !== 0) {
-                    drawBlock(ctx, x + offset.x, y + offset.y, value);
+    // Default starter decision tree
+    const defaultTree = {
+        question: "Is it a living creature (human, animal, or character)?",
+        yes: {
+            question: "Is it a fictional character?",
+            yes: {
+                question: "Does it have superpowers or use magic?",
+                yes: {
+                    question: "Does it wear a red and blue suit and shoot webs?",
+                    yes: { guess: "Spider-Man" },
+                    no: { guess: "Harry Potter" }
+                },
+                no: {
+                    question: "Is it a yellow cartoon character?",
+                    yes: { guess: "SpongeBob SquarePants" },
+                    no: { guess: "Sherlock Holmes" }
                 }
-            });
-        });
-    }
-
-    function draw() {
-        context.fillStyle = 'rgba(15, 15, 25, 0.9)';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-
-        context.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-        context.lineWidth = 0.03;
-        for (let i = 0; i < 10; i++) {
-            context.beginPath();
-            context.moveTo(i, 0);
-            context.lineTo(i, 20);
-            context.stroke();
-        }
-        for (let j = 0; j < 20; j++) {
-            context.beginPath();
-            context.moveTo(0, j);
-            context.lineTo(10, j);
-            context.stroke();
-        }
-
-        drawMatrix(context, arena, { x: 0, y: 0 });
-        drawMatrix(context, player.matrix, player.pos);
-    }
-
-    function drawNext() {
-        nextContext.fillStyle = 'rgba(15, 15, 25, 0.9)';
-        nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
-
-        const offsetX = (4 - nextPiece.length) / 2;
-        const offsetY = (4 - nextPiece.length) / 2;
-        drawMatrix(nextContext, nextPiece, { x: offsetX, y: offsetY });
-    }
-
-    function merge(arena, player) {
-        player.matrix.forEach((row, y) => {
-            row.forEach((value, x) => {
-                if (value !== 0) {
-                    arena[y + player.pos.y][x + player.pos.x] = value;
-                }
-            });
-        });
-    }
-
-    function collide(arena, player) {
-        const [m, o] = [player.matrix, player.pos];
-        for (let y = 0; y < m.length; ++y) {
-            for (let x = 0; x < m[y].length; ++x) {
-                if (m[y][x] !== 0 &&
-                   (arena[y + o.y] && arena[y + o.y][x + o.x]) !== 0) {
-                    return true;
+            },
+            no: {
+                question: "Is it a human being?",
+                yes: {
+                    question: "Is this person famous for science or technology?",
+                    yes: { guess: "Albert Einstein" },
+                    no: { guess: "Michael Jackson" }
+                },
+                no: {
+                    question: "Can it fly?",
+                    yes: { guess: "An Eagle" },
+                    no: { guess: "A Dog" }
                 }
             }
-        }
-        return false;
-    }
-
-    function rotate(matrix, dir) {
-        for (let y = 0; y < matrix.length; ++y) {
-            for (let x = 0; x < y; ++x) {
-                [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
+        },
+        no: {
+            question: "Is it an electronic device?",
+            yes: {
+                question: "Can you easily fit it in your pocket?",
+                yes: { guess: "A Smartphone" },
+                no: { guess: "A Laptop Computer" }
+            },
+            no: {
+                question: "Can you eat or drink it?",
+                yes: {
+                    question: "Is it a sweet dessert?",
+                    yes: { guess: "Ice Cream" },
+                    no: { guess: "Pizza" }
+                },
+                no: { guess: "A Car" }
             }
         }
-        if (dir > 0) {
-            matrix.forEach(row => row.reverse());
+    };
+
+    // Load saved tree from localStorage or use default
+    let knowledgeTree = JSON.parse(localStorage.getItem('mindReaderTree')) || JSON.parse(JSON.stringify(defaultTree));
+    let currentNode = null;
+    let questionCount = 0;
+
+    function showSection(sectionId) {
+        ['start-controls', 'question-controls', 'guess-controls', 'teach-controls', 'end-controls'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(sectionId).classList.remove('hidden');
+    }
+
+    function startGame() {
+        currentNode = knowledgeTree;
+        questionCount = 1;
+        document.getElementById('avatar').innerText = '🧞‍♂️';
+        document.getElementById('subtitle').innerText = 'Answer honestly...';
+        askCurrentNode();
+    }
+
+    function askCurrentNode() {
+        if (currentNode.guess) {
+            document.getElementById('avatar').innerText = '🔮';
+            document.getElementById('q-counter').innerText = 'Final Guess';
+            document.getElementById('display-text').innerText = `I read your mind! Are you thinking of... ${currentNode.guess}?`;
+            showSection('guess-controls');
         } else {
-            matrix.reverse();
+            document.getElementById('q-counter').innerText = `Question #${questionCount}`;
+            document.getElementById('display-text').innerText = currentNode.question;
+            showSection('question-controls');
         }
     }
 
-    function updateBackgroundByRule() {
-        const linesPerTheme = 5;
-        const themeIndex = Math.floor(player.lines / linesPerTheme) % backgroundThemes.length;
+    function answer(isYes) {
+        questionCount++;
+        currentNode = isYes ? currentNode.yes : currentNode.no;
+        askCurrentNode();
+    }
+
+    function handleWin() {
+        document.getElementById('avatar').innerText = '😎';
+        document.getElementById('q-counter').innerText = 'Victory!';
