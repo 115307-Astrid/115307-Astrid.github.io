@@ -1,10 +1,352 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="utf-8">
-        <title>我的網站</title>
-    </head>
-    <body>
-        <h1>thinkabouttzuyu</h1>
-    </body>
-</html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>經典俄羅斯方塊 - 動態背景版</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* 初始背景：深海藍漸層，並設定平滑過渡效果 */
+            background: linear-gradient(135deg, #1a2a6c, #2a4858);
+            transition: background 1.2s ease-in-out;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 25px;
+            background: rgba(0, 0, 0, 0.55);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .board-wrapper {
+            position: relative;
+        }
+
+        canvas#tetris {
+            background-color: rgba(15, 15, 25, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            display: block;
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 170px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-box h3 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        canvas#next {
+            background-color: rgba(15, 15, 25, 0.6);
+            border-radius: 6px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .controls-info {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .controls-info strong {
+            color: #fff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(90deg, #ff512f, #dd2476);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        /* 遊戲結束遮罩 */
+        #game-over-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 8px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #game-over-overlay h2 {
+            font-size: 2rem;
+            color: #ff4b5c;
+            margin-bottom: 10px;
+        }
+
+        #game-over-overlay p {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="board-wrapper">
+        <canvas id="tetris" width="300" height="600"></canvas>
+        <div id="game-over-overlay">
+            <h2>遊戲結束</h2>
+            <p>最終分數：<span id="final-score">0</span></p>
+            <button onclick="resetGame()" style="width: 140px;">再玩一次</button>
+        </div>
+    </div>
+
+    <div class="side-panel">
+        <div>
+            <div class="info-box">
+                <h3>下一個</h3>
+                <canvas id="next" width="100" height="100"></canvas>
+            </div>
+            <div class="info-box">
+                <h3>分數</h3>
+                <p id="score">0</p>
+            </div>
+            <div class="info-box">
+                <h3>已消除行數</h3>
+                <p id="lines">0</p>
+            </div>
+            <div class="info-box">
+                <h3>背景主題</h3>
+                <p id="theme-name" style="font-size: 1.1rem;">1. 深海藍</p>
+            </div>
+        </div>
+
+        <div>
+            <div class="controls-info">
+                <strong>操作說明：</strong><br>
+                ← → ：左右移動<br>
+                ↑ ：旋轉方塊<br>
+                ↓ ：加速下降<br>
+                空白鍵：直接落底<br>
+                <span style="color: #ffd166;">* 每消除 5 行自動切換背景</span>
+            </div>
+            <button id="start-btn" onclick="resetGame()">重新開始</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('tetris');
+    const context = canvas.getContext('2d');
+    const nextCanvas = document.getElementById('next');
+    const nextContext = nextCanvas.getContext('2d');
+
+    // 放大畫布比例 (300x600 -> 10x20 格，每格 30px)
+    context.scale(30, 30);
+    nextContext.scale(25, 25);
+
+    // 固定的背景漸層循環列表
+    const backgroundThemes = [
+        { name: '1. 深海藍', gradient: 'linear-gradient(135deg, #1a2a6c, #2a4858)' },
+        { name: '2. 賽博紫', gradient: 'linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b)' },
+        { name: '3. 翡翠森林', gradient: 'linear-gradient(135deg, #0f2027, #203a43, #2c5364)' },
+        { name: '4. 烈焰日落', gradient: 'linear-gradient(135deg, #870000, #190a05)' },
+        { name: '5. 極光綠', gradient: 'linear-gradient(135deg, #11998e, #38ef7d)' }
+    ];
+
+    // 方塊顏色配置 (索引 1~7 對應不同形狀)
+    const colors = [
+        null,
+        '#FF0D72', // T - 亮洋紅
+        '#0DC2FF', // I - 電光藍
+        '#0DFF72', // S - 螢光綠
+        '#F538FF', // Z - 霓虹紫
+        '#FF8E0D', // L - 活力橘
+        '#FFE138', // O - 檸檬黃
+        '#3877FF'  // J - 寶石藍
+    ];
+
+    // 建立 10x20 的遊戲網格
+    function createMatrix(w, h) {
+        const matrix = [];
+        while (h--) {
+            matrix.push(new Array(w).fill(0));
+        }
+        return matrix;
+    }
+
+    // 定義 7 種俄羅斯方塊形狀
+    function createPiece(type) {
+        if (type === 'T') {
+            return [,
+ ,
+ ,
+            ];
+        } else if (type === 'O') {
+            return [,
+ ,
+            ];
+        } else if (type === 'L') {
+            return [,
+ ,
+ ,
+            ];
+        } else if (type === 'J') {
+            return [,
+ ,
+ ,
+            ];
+        } else if (type === 'I') {
+            return [,
+ ,
+ ,
+ ,
+            ];
+        } else if (type === 'S') {
+            return [,
+ ,
+ ,
+            ];
+        } else if (type === 'Z') {
+            return [,
+ ,
+ ,
+            ];
+        }
+    }
+
+    // 繪製單一方塊（帶立體高光邊框）
+    function drawBlock(ctx, x, y, colorIndex) {
+        ctx.fillStyle = colors[colorIndex];
+        ctx.fillRect(x, y, 1, 1);
+
+        // 內邊框高光效果
+        ctx.lineWidth = 0.08;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.strokeRect(x + 0.04, y + 0.04, 0.92, 0.92);
+    }
+
+    // 繪製矩陣
+    function drawMatrix(ctx, matrix, offset) {
+        matrix.forEach((row, y) => {
+            row.forEach((value, x) => {
+                if (value !== 0) {
+                    drawBlock(ctx, x + offset.x, y + offset.y, value);
+                }
+            });
+        });
+    }
+
+    // 繪製主畫面與下一個方塊預覽
+    function draw() {
+        context.fillStyle = 'rgba(15, 15, 25, 0.9)';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 繪製背景微弱網格線
+        context.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        context.lineWidth = 0.03;
+        for (let i = 0; i < 10; i++) {
+            context.beginPath();
+            context.moveTo(i, 0);
+            context.lineTo(i, 20);
+            context.stroke();
+        }
+        for (let j = 0; j < 20; j++) {
+            context.beginPath();
+            context.moveTo(0, j);
+            context.lineTo(10, j);
+            context.stroke();
+        }
+
+        drawMatrix(context, arena, { x: 0, y: 0 });
+        drawMatrix(context, player.matrix, player.pos);
+    }
+
+    function drawNext() {
+        nextContext.fillStyle = 'rgba(15, 15, 25, 0.9)';
+        nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+
+        const offsetX = (4 - nextPiece.length) / 2;
+        const offsetY = (4 - nextPiece.length) / 2;
+        drawMatrix(nextContext, nextPiece, { x: offsetX, y: offsetY });
+    }
+
+    // 合併方塊至場地
+    function merge(arena, player) {
+        player.matrix.forEach((row, y) => {
+            row.forEach((value, x) => {
+                if (value !== 0) {
+                    arena[y + player.pos.y][x + player.pos.x] = value;
+                }
+            });
+        });
+    }
+
+    // 碰撞檢測
+    function collide(arena, player) {
+        const [m, o] = [player.matrix, player.pos];
+        for (let y = 0; y < m.length; ++y) {
+            for (let x = 0; x < m[y].length; ++x) {
+                if (m[y][x] !== 0 &&
+                   (arena[y + o.y] && arena[y + o.y][x + o.x]) !== 0) {
+                    return true;
+                }
+            }
+        }
