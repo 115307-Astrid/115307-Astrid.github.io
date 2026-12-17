@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mystic Mind Reader - Akinator Style Game</title>
+    <title>Mystic Mind Reader - Category Edition</title>
     <style>
         * {
             box-sizing: border-box;
@@ -116,9 +116,9 @@
         .btn-yes { background: linear-gradient(90deg, #11998e, #38ef7d); color: #0b2218; }
         .btn-no { background: linear-gradient(90deg, #eb3349, #f45c43); }
         .btn-primary { background: linear-gradient(90deg, #f6d365, #fda085); color: #2b1055; }
-        .btn-secondary { background: rgba(255, 255, 255, 0.15); font-size: 0.9rem; padding: 10px; }
+        .btn-category { background: linear-gradient(90deg, #4facfe, #00f2fe); color: #082032; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.15); font-size: 0.9rem; padding: 10px; width: 100%; }
 
-        /* Learning Form Styles */
         .teach-form {
             display: flex;
             flex-direction: column;
@@ -159,16 +159,23 @@
 <div class="game-card">
     <div class="genie-avatar" id="avatar">🧞‍♂️</div>
     <h1>Mystic Mind Reader</h1>
-    <p class="subtitle" id="subtitle">Think of a famous character, animal, or object!</p>
+    <p class="subtitle" id="subtitle">Think of something, and I will read your mind!</p>
 
     <div class="question-box">
-        <div class="question-counter" id="q-counter">Ready?</div>
-        <div id="display-text">Think of something in your mind, and I will try to guess what it is!</div>
+        <div class="question-counter" id="q-counter">Welcome</div>
+        <div id="display-text">Think of a character, an item, or a food, then press Start!</div>
     </div>
 
     <!-- Start Screen Controls -->
     <div class="btn-group" id="start-controls">
-        <button class="btn-primary" onclick="startGame()">I'm Ready! Start Guessing</button>
+        <button class="btn-primary" onclick="showCategories()">Start</button>
+    </div>
+
+    <!-- Category Selection Controls -->
+    <div class="btn-group hidden" id="category-controls">
+        <button class="btn-category" onclick="selectCategory('character')">🦸‍♂️ Character</button>
+        <button class="btn-category" onclick="selectCategory('item')">📱 Item</button>
+        <button class="btn-category" onclick="selectCategory('food')">🍔 Food</button>
     </div>
 
     <!-- Question Controls -->
@@ -187,18 +194,18 @@
     <div class="teach-form hidden" id="teach-controls">
         <div>
             <label>What were you thinking of?</label>
-            <input type="text" id="new-thing" placeholder="e.g., Pikachu, Eiffel Tower, Penguin">
+            <input type="text" id="new-thing" placeholder="e.g., Batman, Umbrella, Ramen">
         </div>
         <div>
-            <label id="distinguish-label">Write a Yes/No question that is TRUE for your answer, and FALSE for my guess:</label>
-            <input type="text" id="new-question" placeholder="e.g., Is it a yellow electric mouse?">
+            <label id="distinguish-label">Write a Yes/No question that is YES for your answer, and NO for my guess:</label>
+            <input type="text" id="new-question" placeholder="e.g., Does it wear a black cape?">
         </div>
         <button class="btn-primary" onclick="learnNewThing()">Teach the Genie</button>
     </div>
 
     <!-- End / Play Again Controls -->
     <div class="btn-group hidden" id="end-controls">
-        <button class="btn-primary" onclick="startGame()">Play Again</button>
+        <button class="btn-primary" onclick="showCategories()">Play Again</button>
     </div>
 
     <div class="footer-controls">
@@ -207,96 +214,84 @@
 </div>
 
 <script>
-    // Default starter decision tree
-    const defaultTree = {
-        question: "Is it a living creature (human, animal, or character)?",
-        yes: {
-            question: "Is it a fictional character?",
+    const defaultTrees = {
+        character: {
+            question: "Is this character from a video game or anime?",
             yes: {
-                question: "Does it have superpowers or use magic?",
+                question: "Can this character shoot electricity?",
+                yes: { guess: "Pikachu" },
+                no: {
+                    question: "Does this character wear a red hat and jump on mushrooms?",
+                    yes: { guess: "Mario" },
+                    no: { guess: "Naruto" }
+                }
+            },
+            no: {
+                question: "Does this character have superpowers or use magic?",
                 yes: {
-                    question: "Does it wear a red and blue suit and shoot webs?",
+                    question: "Does this character wear a red and blue suit and shoot webs?",
                     yes: { guess: "Spider-Man" },
                     no: { guess: "Harry Potter" }
                 },
                 no: {
-                    question: "Is it a yellow cartoon character?",
+                    question: "Is this a yellow cartoon character who lives under the sea?",
                     yes: { guess: "SpongeBob SquarePants" },
                     no: { guess: "Sherlock Holmes" }
                 }
+            }
+        },
+        item: {
+            question: "Does this item use electricity or batteries?",
+            yes: {
+                question: "Can you easily fit it inside your pocket?",
+                yes: { guess: "A Smartphone" },
+                no: {
+                    question: "Do you use it to play video games on a TV or monitor?",
+                    yes: { guess: "A Game Console" },
+                    no: { guess: "A Laptop Computer" }
+                }
             },
             no: {
-                question: "Is it a human being?",
+                question: "Do you wear it on your body?",
                 yes: {
-                    question: "Is this person famous for science or technology?",
-                    yes: { guess: "Albert Einstein" },
-                    no: { guess: "Michael Jackson" }
+                    question: "Do you wear it on your feet?",
+                    yes: { guess: "Shoes" },
+                    no: { guess: "Glasses" }
                 },
                 no: {
-                    question: "Can it fly?",
-                    yes: { guess: "An Eagle" },
-                    no: { guess: "A Dog" }
+                    question: "Do you use it when it rains?",
+                    yes: { guess: "An Umbrella" },
+                    no: { guess: "A Book" }
                 }
             }
         },
-        no: {
-            question: "Is it an electronic device?",
+        food: {
+            question: "Is it usually eaten as a sweet dessert or snack?",
             yes: {
-                question: "Can you easily fit it in your pocket?",
-                yes: { guess: "A Smartphone" },
-                no: { guess: "A Laptop Computer" }
+                question: "Is it served frozen or very cold?",
+                yes: { guess: "Ice Cream" },
+                no: {
+                    question: "Is it made primarily from cocoa beans?",
+                    yes: { guess: "Chocolate" },
+                    no: { guess: "A Donut" }
+                }
             },
             no: {
-                question: "Can you eat or drink it?",
+                question: "Is it originally from Asia?",
                 yes: {
-                    question: "Is it a sweet dessert?",
-                    yes: { guess: "Ice Cream" },
-                    no: { guess: "Pizza" }
+                    question: "Does it consist of noodles in a hot broth?",
+                    yes: { guess: "Ramen" },
+                    no: { guess: "Sushi" }
                 },
-                no: { guess: "A Car" }
+                no: {
+                    question: "Is it flat, round, and topped with melted cheese?",
+                    yes: { guess: "Pizza" },
+                    no: { guess: "A Hamburger" }
+                }
             }
         }
     };
 
-    // Load saved tree from localStorage or use default
-    let knowledgeTree = JSON.parse(localStorage.getItem('mindReaderTree')) || JSON.parse(JSON.stringify(defaultTree));
+    let knowledgeTrees = JSON.parse(localStorage.getItem('mindReaderCategoryTrees')) || JSON.parse(JSON.stringify(defaultTrees));
+    let currentCategory = null;
     let currentNode = null;
-    let questionCount = 0;
-
-    function showSection(sectionId) {
-        ['start-controls', 'question-controls', 'guess-controls', 'teach-controls', 'end-controls'].forEach(id => {
-            document.getElementById(id).classList.add('hidden');
-        });
-        document.getElementById(sectionId).classList.remove('hidden');
-    }
-
-    function startGame() {
-        currentNode = knowledgeTree;
-        questionCount = 1;
-        document.getElementById('avatar').innerText = '🧞‍♂️';
-        document.getElementById('subtitle').innerText = 'Answer honestly...';
-        askCurrentNode();
-    }
-
-    function askCurrentNode() {
-        if (currentNode.guess) {
-            document.getElementById('avatar').innerText = '🔮';
-            document.getElementById('q-counter').innerText = 'Final Guess';
-            document.getElementById('display-text').innerText = `I read your mind! Are you thinking of... ${currentNode.guess}?`;
-            showSection('guess-controls');
-        } else {
-            document.getElementById('q-counter').innerText = `Question #${questionCount}`;
-            document.getElementById('display-text').innerText = currentNode.question;
-            showSection('question-controls');
-        }
-    }
-
-    function answer(isYes) {
-        questionCount++;
-        currentNode = isYes ? currentNode.yes : currentNode.no;
-        askCurrentNode();
-    }
-
-    function handleWin() {
-        document.getElementById('avatar').innerText = '😎';
-        document.getElementById('q-counter').innerText = 'Victory!';
