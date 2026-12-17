@@ -148,9 +148,6 @@
 
         .footer-controls {
             margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
         }
     </style>
 </head>
@@ -162,28 +159,28 @@
     <p class="subtitle" id="subtitle">Think of something, and I will read your mind!</p>
 
     <div class="question-box">
-        <div class="question-counter" id="q-counter">Welcome</div>
-        <div id="display-text">Think of a character, an item, or a food, then press Start!</div>
+        <div class="question-counter" id="q-counter">Ready</div>
+        <div id="display-text">Think of something in your mind, then click Start!</div>
     </div>
 
     <div class="btn-group" id="start-controls">
-        <button type="button" class="btn-primary" id="btn-start">Start</button>
+        <button type="button" class="btn-primary" onclick="goToCategoryStep()">Start</button>
     </div>
 
     <div class="btn-group hidden" id="category-controls">
-        <button type="button" class="btn-category" id="btn-cat-character">🦸‍♂️ Character</button>
-        <button type="button" class="btn-category" id="btn-cat-item">📱 Item</button>
-        <button type="button" class="btn-category" id="btn-cat-food">🍔 Food</button>
+        <button type="button" class="btn-category" onclick="chooseCategory('character')">🦸‍♂️ Character</button>
+        <button type="button" class="btn-category" onclick="chooseCategory('item')">📱 Item</button>
+        <button type="button" class="btn-category" onclick="chooseCategory('food')">🍔 Food</button>
     </div>
 
     <div class="btn-group hidden" id="question-controls">
-        <button type="button" class="btn-yes" id="btn-ans-yes">Yes</button>
-        <button type="button" class="btn-no" id="btn-ans-no">No</button>
+        <button type="button" class="btn-yes" onclick="submitAnswer(true)">Yes</button>
+        <button type="button" class="btn-no" onclick="submitAnswer(false)">No</button>
     </div>
 
     <div class="btn-group hidden" id="guess-controls">
-        <button type="button" class="btn-yes" id="btn-guess-yes">Yes, you guessed it!</button>
-        <button type="button" class="btn-no" id="btn-guess-no">No, you're wrong</button>
+        <button type="button" class="btn-yes" onclick="onGuessCorrect()">Yes, you guessed it!</button>
+        <button type="button" class="btn-no" onclick="onGuessWrong()">No, you're wrong</button>
     </div>
 
     <div class="teach-form hidden" id="teach-controls">
@@ -195,103 +192,108 @@
             <label id="distinguish-label">Write a Yes/No question that is YES for your answer, and NO for my guess:</label>
             <input type="text" id="new-question" placeholder="e.g., Does it wear a black cape?">
         </div>
-        <button type="button" class="btn-primary" id="btn-teach">Teach the Genie</button>
+        <button type="button" class="btn-primary" onclick="saveNewKnowledge()">Teach the Genie</button>
     </div>
 
     <div class="btn-group hidden" id="end-controls">
-        <button type="button" class="btn-primary" id="btn-play-again">Play Again</button>
+        <button type="button" class="btn-primary" onclick="goToCategoryStep()">Play Again</button>
     </div>
 
     <div class="footer-controls">
-        <button type="button" class="btn-secondary" id="btn-reset">Reset AI Memory</button>
+        <button type="button" class="btn-secondary" onclick="clearSavedMemory()">Reset AI Memory</button>
     </div>
 </div>
 
 <script>
-    const defaultTrees = {
-        character: {
-            question: "Is this character from a video game or anime?",
-            yes: {
-                question: "Can this character shoot electricity?",
-                yes: { guess: "Pikachu" },
-                no: {
-                    question: "Does this character wear a red hat and jump on mushrooms?",
-                    yes: { guess: "Mario" },
-                    no: { guess: "Naruto" }
-                }
-            },
+const starterTrees = {
+    character: {
+        question: "Is this character from a video game or anime?",
+        yes: {
+            question: "Can this character shoot electricity?",
+            yes: { guess: "Pikachu" },
             no: {
-                question: "Does this character have superpowers or use magic?",
-                yes: {
-                    question: "Does this character wear a red and blue suit and shoot webs?",
-                    yes: { guess: "Spider-Man" },
-                    no: { guess: "Harry Potter" }
-                },
-                no: {
-                    question: "Is this a yellow cartoon character who lives under the sea?",
-                    yes: { guess: "SpongeBob SquarePants" },
-                    no: { guess: "Sherlock Holmes" }
-                }
+                question: "Does this character wear a red hat and jump on mushrooms?",
+                yes: { guess: "Mario" },
+                no: { guess: "Naruto" }
             }
         },
-        item: {
-            question: "Does this item use electricity or batteries?",
+        no: {
+            question: "Does this character have superpowers or use magic?",
             yes: {
-                question: "Can you easily fit it inside your pocket?",
-                yes: { guess: "A Smartphone" },
-                no: {
-                    question: "Do you use it to play video games on a TV or monitor?",
-                    yes: { guess: "A Game Console" },
-                    no: { guess: "A Laptop Computer" }
-                }
+                question: "Does this character wear a red and blue suit and shoot webs?",
+                yes: { guess: "Spider-Man" },
+                no: { guess: "Harry Potter" }
             },
             no: {
-                question: "Do you wear it on your body?",
-                yes: {
-                    question: "Do you wear it on your feet?",
-                    yes: { guess: "Shoes" },
-                    no: { guess: "Glasses" }
-                },
-                no: {
-                    question: "Do you use it when it rains?",
-                    yes: { guess: "An Umbrella" },
-                    no: { guess: "A Book" }
-                }
-            }
-        },
-        food: {
-            question: "Is it usually eaten as a sweet dessert or snack?",
-            yes: {
-                question: "Is it served frozen or very cold?",
-                yes: { guess: "Ice Cream" },
-                no: {
-                    question: "Is it made primarily from cocoa beans?",
-                    yes: { guess: "Chocolate" },
-                    no: { guess: "A Donut" }
-                }
-            },
-            no: {
-                question: "Is it originally from Asia?",
-                yes: {
-                    question: "Does it consist of noodles in a hot broth?",
-                    yes: { guess: "Ramen" },
-                    no: { guess: "Sushi" }
-                },
-                no: {
-                    question: "Is it flat, round, and topped with melted cheese?",
-                    yes: { guess: "Pizza" },
-                    no: { guess: "A Hamburger" }
-                }
+                question: "Is this a yellow cartoon character who lives under the sea?",
+                yes: { guess: "SpongeBob SquarePants" },
+                no: { guess: "Sherlock Holmes" }
             }
         }
-    };
+    },
+    item: {
+        question: "Does this item use electricity or batteries?",
+        yes: {
+            question: "Can you easily fit it inside your pocket?",
+            yes: { guess: "A Smartphone" },
+            no: {
+                question: "Do you use it to play video games on a TV or monitor?",
+                yes: { guess: "A Game Console" },
+                no: { guess: "A Laptop Computer" }
+            }
+        },
+        no: {
+            question: "Do you wear it on your body?",
+            yes: {
+                question: "Do you wear it on your feet?",
+                yes: { guess: "Shoes" },
+                no: { guess: "Glasses" }
+            },
+            no: {
+                question: "Do you use it when it rains?",
+                yes: { guess: "An Umbrella" },
+                no: { guess: "A Book" }
+            }
+        }
+    },
+    food: {
+        question: "Is it usually eaten as a sweet dessert or snack?",
+        yes: {
+            question: "Is it served frozen or very cold?",
+            yes: { guess: "Ice Cream" },
+            no: {
+                question: "Is it made primarily from cocoa beans?",
+                yes: { guess: "Chocolate" },
+                no: { guess: "A Donut" }
+            }
+        },
+        no: {
+            question: "Is it originally from Asia?",
+            yes: {
+                question: "Does it consist of noodles in a hot broth?",
+                yes: { guess: "Ramen" },
+                no: { guess: "Sushi" }
+            },
+            no: {
+                question: "Is it flat, round, and topped with melted cheese?",
+                yes: { guess: "Pizza" },
+                no: { guess: "A Hamburger" }
+            }
+        }
+    }
+};
 
-    let knowledgeTrees = JSON.parse(localStorage.getItem('mindReaderCategoryTrees')) || JSON.parse(JSON.stringify(defaultTrees));
-    let currentNode = null;
-    let questionCount = 0;
+let brain = JSON.parse(localStorage.getItem('mindReaderBrainV2')) || JSON.parse(JSON.stringify(starterTrees));
+let activeNode = null;
+let stepNumber = 0;
 
-    function showSection(sectionId) {
-        const sections = [
-            'start-controls',
-            'category-controls',
-            'question-controls',
+function switchScreen(activeId) {
+    const allScreens = ['start-controls', 'category-controls', 'question-controls', 'guess-controls', 'teach-controls', 'end-controls'];
+    for (let i = 0; i < allScreens.length; i++) {
+        document.getElementById(allScreens[i]).classList.add('hidden');
+    }
+    document.getElementById(activeId).classList.remove('hidden');
+}
+
+function goToCategoryStep() {
+    document.getElementById('avatar').innerText = '🧞‍♂️';
