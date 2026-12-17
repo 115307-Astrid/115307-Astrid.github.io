@@ -166,31 +166,26 @@
         <div id="display-text">Think of a character, an item, or a food, then press Start!</div>
     </div>
 
-    <!-- Start Screen Controls -->
     <div class="btn-group" id="start-controls">
-        <button class="btn-primary" onclick="showCategories()">Start</button>
+        <button type="button" class="btn-primary" id="btn-start">Start</button>
     </div>
 
-    <!-- Category Selection Controls -->
     <div class="btn-group hidden" id="category-controls">
-        <button class="btn-category" onclick="selectCategory('character')">🦸‍♂️ Character</button>
-        <button class="btn-category" onclick="selectCategory('item')">📱 Item</button>
-        <button class="btn-category" onclick="selectCategory('food')">🍔 Food</button>
+        <button type="button" class="btn-category" id="btn-cat-character">🦸‍♂️ Character</button>
+        <button type="button" class="btn-category" id="btn-cat-item">📱 Item</button>
+        <button type="button" class="btn-category" id="btn-cat-food">🍔 Food</button>
     </div>
 
-    <!-- Question Controls -->
     <div class="btn-group hidden" id="question-controls">
-        <button class="btn-yes" onclick="answer(true)">Yes</button>
-        <button class="btn-no" onclick="answer(false)">No</button>
+        <button type="button" class="btn-yes" id="btn-ans-yes">Yes</button>
+        <button type="button" class="btn-no" id="btn-ans-no">No</button>
     </div>
 
-    <!-- Guess Confirmation Controls -->
     <div class="btn-group hidden" id="guess-controls">
-        <button class="btn-yes" onclick="handleWin()">Yes, you guessed it!</button>
-        <button class="btn-no" onclick="handleLoss()">No, you're wrong</button>
+        <button type="button" class="btn-yes" id="btn-guess-yes">Yes, you guessed it!</button>
+        <button type="button" class="btn-no" id="btn-guess-no">No, you're wrong</button>
     </div>
 
-    <!-- Teach the AI Form -->
     <div class="teach-form hidden" id="teach-controls">
         <div>
             <label>What were you thinking of?</label>
@@ -200,16 +195,15 @@
             <label id="distinguish-label">Write a Yes/No question that is YES for your answer, and NO for my guess:</label>
             <input type="text" id="new-question" placeholder="e.g., Does it wear a black cape?">
         </div>
-        <button class="btn-primary" onclick="learnNewThing()">Teach the Genie</button>
+        <button type="button" class="btn-primary" id="btn-teach">Teach the Genie</button>
     </div>
 
-    <!-- End / Play Again Controls -->
     <div class="btn-group hidden" id="end-controls">
-        <button class="btn-primary" onclick="showCategories()">Play Again</button>
+        <button type="button" class="btn-primary" id="btn-play-again">Play Again</button>
     </div>
 
     <div class="footer-controls">
-        <button class="btn-secondary" onclick="resetMemory()">Reset AI Memory</button>
+        <button type="button" class="btn-secondary" id="btn-reset">Reset AI Memory</button>
     </div>
 </div>
 
@@ -293,5 +287,11 @@
     };
 
     let knowledgeTrees = JSON.parse(localStorage.getItem('mindReaderCategoryTrees')) || JSON.parse(JSON.stringify(defaultTrees));
-    let currentCategory = null;
     let currentNode = null;
+    let questionCount = 0;
+
+    function showSection(sectionId) {
+        const sections = [
+            'start-controls',
+            'category-controls',
+            'question-controls',
