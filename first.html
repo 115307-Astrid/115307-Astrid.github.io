@@ -196,11 +196,9 @@
     const nextCanvas = document.getElementById('next');
     const nextContext = nextCanvas.getContext('2d');
 
-    // 放大畫布比例 (300x600 -> 10x20 格，每格 30px)
     context.scale(30, 30);
     nextContext.scale(25, 25);
 
-    // 固定的背景漸層循環列表
     const backgroundThemes = [
         { name: '1. 深海藍', gradient: 'linear-gradient(135deg, #1a2a6c, #2a4858)' },
         { name: '2. 賽博紫', gradient: 'linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b)' },
@@ -209,19 +207,17 @@
         { name: '5. 極光綠', gradient: 'linear-gradient(135deg, #11998e, #38ef7d)' }
     ];
 
-    // 方塊顏色配置 (索引 1~7 對應不同形狀)
     const colors = [
         null,
-        '#FF0D72', // 1: T - 亮洋紅
-        '#0DC2FF', // 2: I - 電光藍
-        '#0DFF72', // 3: S - 螢光綠
-        '#F538FF', // 4: Z - 霓虹紫
-        '#FF8E0D', // 5: L - 活力橘
-        '#FFE138', // 6: O - 檸檬黃
-        '#3877FF'  // 7: J - 寶石藍
+        '#FF0D72',
+        '#0DC2FF',
+        '#0DFF72',
+        '#F538FF',
+        '#FF8E0D',
+        '#FFE138',
+        '#3877FF'
     ];
 
-    // 建立 10x20 的遊戲網格
     function createMatrix(w, h) {
         const matrix = [];
         while (h--) {
@@ -230,58 +226,49 @@
         return matrix;
     }
 
-    // 定義 7 種俄羅斯方塊形狀
     function createPiece(type) {
-        if (type === 'T') {
-            return [,
+        const shapes = {
+            'T': [,
  ,
                 [0, 0, 0]
-            ];
-        } else if (type === 'I') {
-            return [,
+            ],
+            'I': [,
  ,
  ,
                 [0, 2, 0, 0]
-            ];
-        } else if (type === 'S') {
-            return [,
+            ],
+            'S': [,
  ,
                 [0, 0, 0]
-            ];
-        } else if (type === 'Z') {
-            return [,
+            ],
+            'Z': [,
  ,
                 [0, 0, 0]
-            ];
-        } else if (type === 'L') {
-            return [,
+            ],
+            'L': [,
  ,
-                [0, 0, 0]
-            ];
-        } else if (type === 'O') {
-            return [,
+                [0, 5, 5]
+            ],
+            'O': [,
                 [6, 6]
-            ];
-        } else if (type === 'J') {
-            return [,
+            ],
+            'J': [,
  ,
-                [0, 0, 0]
-            ];
-        }
+                [7, 7, 0]
+            ]
+        };
+        return shapes[type];
     }
 
-    // 繪製單一方塊（帶立體高光邊框）
     function drawBlock(ctx, x, y, colorIndex) {
         ctx.fillStyle = colors[colorIndex];
         ctx.fillRect(x, y, 1, 1);
 
-        // 內邊框高光效果
         ctx.lineWidth = 0.08;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.strokeRect(x + 0.04, y + 0.04, 0.92, 0.92);
     }
 
-    // 繪製矩陣
     function drawMatrix(ctx, matrix, offset) {
         matrix.forEach((row, y) => {
             row.forEach((value, x) => {
@@ -292,12 +279,10 @@
         });
     }
 
-    // 繪製主畫面
     function draw() {
         context.fillStyle = 'rgba(15, 15, 25, 0.9)';
         context.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 繪製背景微弱網格線
         context.strokeStyle = 'rgba(255, 255, 255, 0.04)';
         context.lineWidth = 0.03;
         for (let i = 0; i < 10; i++) {
@@ -317,7 +302,6 @@
         drawMatrix(context, player.matrix, player.pos);
     }
 
-    // 繪製下一個方塊預覽
     function drawNext() {
         nextContext.fillStyle = 'rgba(15, 15, 25, 0.9)';
         nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
@@ -327,7 +311,6 @@
         drawMatrix(nextContext, nextPiece, { x: offsetX, y: offsetY });
     }
 
-    // 合併方塊至場地
     function merge(arena, player) {
         player.matrix.forEach((row, y) => {
             row.forEach((value, x) => {
@@ -338,7 +321,6 @@
         });
     }
 
-    // 碰撞檢測
     function collide(arena, player) {
         const [m, o] = [player.matrix, player.pos];
         for (let y = 0; y < m.length; ++y) {
@@ -352,4 +334,19 @@
         return false;
     }
 
-    // 旋轉矩陣
+    function rotate(matrix, dir) {
+        for (let y = 0; y < matrix.length; ++y) {
+            for (let x = 0; x < y; ++x) {
+                [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
+            }
+        }
+        if (dir > 0) {
+            matrix.forEach(row => row.reverse());
+        } else {
+            matrix.reverse();
+        }
+    }
+
+    function updateBackgroundByRule() {
+        const linesPerTheme = 5;
+        const themeIndex = Math.floor(player.lines / linesPerTheme) % backgroundThemes.length;
