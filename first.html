@@ -17,7 +17,6 @@
             justify-content: center;
             align-items: center;
             min-height: 100vh;
-            /* 初始背景：深海藍漸層，並設定平滑過渡效果 */
             background: linear-gradient(135deg, #1a2a6c, #2a4858);
             transition: background 1.2s ease-in-out;
             color: #ffffff;
@@ -118,7 +117,6 @@
             transform: scale(0.97);
         }
 
-        /* 遊戲結束遮罩 */
         #game-over-overlay {
             position: absolute;
             top: 0;
@@ -214,13 +212,13 @@
     // 方塊顏色配置 (索引 1~7 對應不同形狀)
     const colors = [
         null,
-        '#FF0D72', // T - 亮洋紅
-        '#0DC2FF', // I - 電光藍
-        '#0DFF72', // S - 螢光綠
-        '#F538FF', // Z - 霓虹紫
-        '#FF8E0D', // L - 活力橘
-        '#FFE138', // O - 檸檬黃
-        '#3877FF'  // J - 寶石藍
+        '#FF0D72', // 1: T - 亮洋紅
+        '#0DC2FF', // 2: I - 電光藍
+        '#0DFF72', // 3: S - 螢光綠
+        '#F538FF', // 4: Z - 霓虹紫
+        '#FF8E0D', // 5: L - 活力橘
+        '#FFE138', // 6: O - 檸檬黃
+        '#3877FF'  // 7: J - 寶石藍
     ];
 
     // 建立 10x20 的遊戲網格
@@ -237,37 +235,37 @@
         if (type === 'T') {
             return [,
  ,
- ,
-            ];
-        } else if (type === 'O') {
-            return [,
- ,
-            ];
-        } else if (type === 'L') {
-            return [,
- ,
- ,
-            ];
-        } else if (type === 'J') {
-            return [,
- ,
- ,
+                [0, 0, 0]
             ];
         } else if (type === 'I') {
             return [,
  ,
  ,
- ,
+                [0, 2, 0, 0]
             ];
         } else if (type === 'S') {
             return [,
  ,
- ,
+                [0, 0, 0]
             ];
         } else if (type === 'Z') {
             return [,
  ,
+                [0, 0, 0]
+            ];
+        } else if (type === 'L') {
+            return [,
  ,
+                [0, 0, 0]
+            ];
+        } else if (type === 'O') {
+            return [,
+                [6, 6]
+            ];
+        } else if (type === 'J') {
+            return [,
+ ,
+                [0, 0, 0]
             ];
         }
     }
@@ -294,7 +292,7 @@
         });
     }
 
-    // 繪製主畫面與下一個方塊預覽
+    // 繪製主畫面
     function draw() {
         context.fillStyle = 'rgba(15, 15, 25, 0.9)';
         context.fillRect(0, 0, canvas.width, canvas.height);
@@ -319,6 +317,7 @@
         drawMatrix(context, player.matrix, player.pos);
     }
 
+    // 繪製下一個方塊預覽
     function drawNext() {
         nextContext.fillStyle = 'rgba(15, 15, 25, 0.9)';
         nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
@@ -350,3 +349,7 @@
                 }
             }
         }
+        return false;
+    }
+
+    // 旋轉矩陣
