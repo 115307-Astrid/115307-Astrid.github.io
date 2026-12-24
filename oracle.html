@@ -6,115 +6,153 @@
   <title>The Oracle — Mind Reading Guessing Game</title>
   <style>
     :root {
-      --bg: #0b0914;
-      --card: #151126;
-      --card-border: #2c244d;
+      --bg-dark: #090714;
+      --bg-card: rgba(20, 16, 42, 0.88);
+      --border-glow: rgba(168, 127, 255, 0.35);
       --accent: #a855f7;
-      --accent-glow: rgba(168, 85, 247, 0.35);
-      --gold: #fbbf24;
-      --text: #f3f0ff;
-      --muted: #a59ec4;
+      --accent-2: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
       --yes: #10b981;
       --no: #ef4444;
-      --maybe: #3b82f6;
+      --prob-yes: #34d399;
+      --prob-no: #f87171;
+      --unk: #64748b;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
     body {
-      background: radial-gradient(circle at top, #1d1538 0%, var(--bg) 70%);
-      color: var(--text);
       min-height: 100vh;
+      background: radial-gradient(circle at top, #1e1445 0%, #090714 65%, #04030a 100%);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px;
+      padding: 16px;
+      overflow-x: hidden;
     }
 
-    /* Top Controls */
     .top-bar {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
       gap: 10px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
-    .control-group { display: flex; gap: 8px; align-items: center; }
+    .top-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
 
-    button, select {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--card-border);
+    button, select, input {
+      font-family: inherit;
+    }
+
+    .pill-btn, .lang-select {
+      background: rgba(30, 24, 60, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-glow);
       padding: 8px 14px;
-      border-radius: 10px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 0.9rem;
       transition: all 0.2s ease;
     }
 
-    button:hover, select:hover {
-      border-color: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
+    .pill-btn:hover, .lang-select:hover {
+      border-color: var(--accent-2);
+      transform: translateY(-1px);
     }
 
     .container {
       width: 100%;
-      max-width: 780px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      position: relative;
+      max-width: 820px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(168, 85, 247, 0.15);
+      backdrop-filter: blur(12px);
     }
 
-    header { text-align: center; margin-bottom: 24px; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
     header h1 {
-      font-size: 2.1rem;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
       letter-spacing: 2px;
-      background: linear-gradient(90deg, #e9d5ff, var(--gold), #c084fc);
+      background: linear-gradient(90deg, #fde68a, #c084fc, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
     }
-    header p { color: var(--muted); margin-top: 6px; font-size: 0.95rem; }
 
-    .step { display: none; animation: fadeIn 0.35s ease; }
-    .step.active { display: block; }
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
 
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    h2 { text-align: center; margin-bottom: 18px; font-size: 1.35rem; color: #e9d5ff; }
+    .step-title {
+      text-align: center;
+      font-size: 1.3rem;
+      margin-bottom: 18px;
+      color: #fde68a;
+    }
 
-    /* Guides Grid */
     .guides-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .guide-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 2px solid var(--card-border);
-      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
       padding: 16px 12px;
       text-align: center;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.25s ease;
     }
 
-    .guide-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .guide-card:hover {
+      border-color: rgba(168, 85, 247, 0.6);
+      transform: translateY(-3px);
+    }
+
     .guide-card.selected {
-      border-color: var(--gold);
-      background: rgba(251, 191, 36, 0.08);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.25);
+      border-color: var(--accent-2);
+      background: rgba(245, 158, 11, 0.14);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
     }
 
     .guide-avatar {
@@ -122,220 +160,271 @@
       height: 64px;
       margin: 0 auto 10px;
       border-radius: 50%;
-      background: #231c3d;
+      background: rgba(168, 85, 247, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 2rem;
       overflow: hidden;
-      border: 2px solid var(--accent);
+      border: 2px solid rgba(255, 255, 255, 0.2);
     }
-    .guide-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .guide-name { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .guide-desc { font-size: 0.78rem; color: var(--muted); }
+
+    .guide-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .guide-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .guide-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
 
     .primary-btn {
+      display: block;
       width: 100%;
-      padding: 14px;
+      max-width: 340px;
+      margin: 14px auto 0;
+      padding: 14px 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #9333ea, #d97706);
+      color: #fff;
       font-size: 1.05rem;
       font-weight: 700;
-      background: linear-gradient(135deg, #7e22ce, #a855f7);
-      border: none;
-      border-radius: 12px;
-      color: white;
       cursor: pointer;
-      margin-top: 10px;
+      box-shadow: 0 8px 25px rgba(147, 51, 234, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .primary-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
 
-    /* Name Input */
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(217, 119, 6, 0.45);
+    }
+
     .input-box {
       width: 100%;
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--card-border);
-      background: #0e0b1a;
-      color: var(--text);
-      font-size: 1.05rem;
-      margin-bottom: 14px;
-      outline: none;
-    }
-    .input-box:focus { border-color: var(--accent); }
-
-    /* Greeting Banner */
-    .oracle-greeting {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.16), rgba(239, 68, 68, 0.12));
-      border: 1px solid var(--accent);
+      max-width: 420px;
+      margin: 0 auto 16px;
+      display: block;
+      padding: 14px 18px;
       border-radius: 14px;
-      padding: 18px;
+      border: 1px solid var(--border-glow);
+      background: rgba(10, 8, 26, 0.9);
+      color: #fff;
+      font-size: 1.05rem;
       text-align: center;
-      font-size: 1.12rem;
-      line-height: 1.55;
-      margin-bottom: 22px;
-      color: #fde68a;
-      font-weight: 600;
     }
 
-    /* Categories Grid */
-    .cat-grid {
+    .input-box:focus {
+      outline: none;
+      border-color: var(--accent-2);
+    }
+
+    .oracle-speech {
+      background: linear-gradient(135deg, rgba(147, 51, 234, 0.22), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(253, 230, 138, 0.4);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      text-align: center;
+      font-size: 1.08rem;
+      line-height: 1.55;
+      color: #fef3c7;
+    }
+
+    .categories-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
     }
 
     .cat-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 18px 14px;
+      text-align: center;
       cursor: pointer;
-      transition: 0.2s;
-      text-align: left;
+      transition: all 0.22s ease;
     }
+
     .cat-card:hover {
-      border-color: var(--gold);
-      background: rgba(168, 85, 247, 0.12);
+      border-color: var(--accent);
+      background: rgba(168, 85, 247, 0.18);
       transform: translateY(-2px);
     }
-    .cat-icon { font-size: 1.8rem; margin-bottom: 8px; }
-    .cat-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; }
-    .cat-sub { font-size: 0.82rem; color: var(--muted); }
 
-    /* Gameplay Screen */
-    .status-bar {
+    .cat-icon {
+      font-size: 2.1rem;
+      margin-bottom: 8px;
+    }
+
+    .cat-title {
+      font-weight: 700;
+      font-size: 1.08rem;
+      margin-bottom: 4px;
+    }
+
+    .cat-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .game-status {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(0,0,0,0.25);
+      background: rgba(0, 0, 0, 0.35);
       padding: 12px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 20px;
-      border: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .active-guide { display: flex; align-items: center; gap: 10px; font-weight: 600; }
-    .mini-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: #231c3d; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; border: 1px solid var(--gold);
-    }
-    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-    .question-box {
-      background: #0e0b1a;
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 28px 20px;
-      text-align: center;
-      font-size: 1.3rem;
+    .active-guide-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 600;
-      min-height: 120px;
+    }
+
+    .mini-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(168, 85, 247, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
+      font-size: 1.2rem;
+    }
+
+    .mini-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .question-box {
+      background: rgba(15, 12, 34, 0.95);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 28px 20px;
+      text-align: center;
       margin-bottom: 20px;
+      min-height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 600;
       line-height: 1.45;
     }
 
-    .answer-grid {
+    .answers-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
     }
-    .ans-btn {
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 12px;
-    }
-    .ans-yes { border-color: rgba(16, 185, 129, 0.5); }
-    .ans-yes:hover { background: rgba(16, 185, 129, 0.2); border-color: var(--yes); }
-    .ans-no { border-color: rgba(239, 68, 68, 0.5); }
-    .ans-no:hover { background: rgba(239, 68, 68, 0.2); border-color: var(--no); }
-    .ans-maybe { border-color: rgba(59, 130, 246, 0.5); }
-    .ans-maybe:hover { background: rgba(59, 130, 246, 0.2); border-color: var(--maybe); }
-    .ans-idk { grid-column: span 2; }
 
-    /* Guess Reveal */
+    .ans-btn {
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ans-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+    }
+
+    .ans-yes { border-color: var(--yes); background: rgba(16, 185, 129, 0.18); }
+    .ans-prob-yes { border-color: var(--prob-yes); background: rgba(52, 211, 153, 0.12); }
+    .ans-unk { border-color: var(--unk); background: rgba(100, 116, 139, 0.18); }
+    .ans-prob-no { border-color: var(--prob-no); background: rgba(248, 113, 113, 0.12); }
+    .ans-no { border-color: var(--no); background: rgba(239, 68, 68, 0.18); }
+
     .guess-card {
       text-align: center;
-      padding: 24px;
-      background: radial-gradient(circle, rgba(168,85,247,0.18), rgba(14,11,26,0.9));
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-    }
-    .guess-tag { color: var(--gold); letter-spacing: 2px; font-size: 0.85rem; font-weight: 700; margin-bottom: 10px; }
-    .guess-title { font-size: 1.9rem; font-weight: 800; margin-bottom: 8px; }
-    .guess-desc { color: var(--muted); margin-bottom: 22px; font-size: 1rem; }
-    .guess-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-    .guess-actions button { flex: 1; padding: 14px; font-weight: 700; }
-
-    /* Defeat & Enshrine */
-    .defeat-quote {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid #ef4444;
-      border-radius: 14px;
-      padding: 18px;
-      font-size: 1.1rem;
-      line-height: 1.6;
-      text-align: center;
-      margin-bottom: 20px;
-      color: #fecaca;
-      font-weight: 600;
+      padding: 24px 18px;
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.2), rgba(15, 12, 34, 0.95));
+      border: 2px solid var(--accent-2);
+      border-radius: 22px;
     }
 
-    .enshrine-list {
-      margin-top: 16px;
+    .guess-title {
+      font-size: 1.9rem;
+      color: #fde68a;
+      margin: 12px 0 8px;
+      font-weight: 800;
+    }
+
+    .guess-clue {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 22px;
+    }
+
+    .guess-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glow);
+      background: rgba(10, 8, 26, 0.92);
+      color: #fff;
+      font-size: 0.98rem;
+    }
+
+    .enshrined-list {
+      margin-top: 20px;
       max-height: 220px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 14px;
     }
-    .enshrine-item {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--card-border);
-      padding: 10px 14px;
-      border-radius: 10px;
+
+    .enshrined-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 8px;
       font-size: 0.9rem;
     }
 
-    .footer-note {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 18px;
-    }
-  </style>
-</head>
-<body>
-
-  <div class="top-bar">
-    <div class="control-group">
-      <button id="homeBtn" onclick="goHome()">🏠 Sanctum</button>
-      <button id="enshrineNavBtn" onclick="openEnshrineModal()">📜 Enshrine Knowledge</button>
-    </div>
-    <div class="control-group">
-      <button id="soundToggle" onclick="toggleSound()">🔊 Sound: ON</button>
-      <select id="langSelect" onchange="changeLanguage(this.value)">
-        <option value="en">🌐 English</option>
-        <option value="zh-TW">🌐 繁體中文</option>
-        <option value="zh-CN">🌐 简体中文</option>
-        <option value="ja">🌐 日本語</option>
-        <option value="ko">🌐 한국어</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="container">
-    <header>
-      <h1>🔮 THE ORACLE</h1>
-      <p id="subtitleText">Choose your guide, lock a thought in your mind, and test the Oracle across up to 40 questions.</p>
-    </header>
-
-    <!-- STEP 1: CHOOSE GUIDE -->
-    <div id="step1" class="step active">
-      <h2 id="step1Title">Step 1: Choose Your Mystical Guide</h2>
-      <div class="guides-grid" id="guidesGrid">
